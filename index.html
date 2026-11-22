@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e9">
+  <title>House Info & Notes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <span class="eyebrow">DAILY RECORD</span>
+        <h1>House Info &amp; Notes</h1>
+      </div>
+      <div class="date-controls" aria-label="Choose day">
+        <button class="icon-button" id="previousDay" aria-label="Previous day">‹</button>
+        <input type="date" id="datePicker" aria-label="Selected date">
+        <button class="icon-button" id="nextDay" aria-label="Next day">›</button>
+        <button class="today-button" id="todayButton">Today</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="week-rail" aria-label="Weeks">
+        <div class="rail-title">WEEKS</div>
+        <nav id="weekTabs" class="week-tabs"></nav>
+        <div class="rail-gap" aria-hidden="true"></div>
+        <nav id="spareWeekTabs" class="week-tabs spare-tabs" aria-label="Spare weeks"></nav>
+        <button id="addWeek" class="add-week" type="button" title="Add another week">＋</button>
+      </aside>
+
+      <section class="day-area">
+        <nav id="dayTabs" class="day-tabs" aria-label="Days of the week"></nav>
+        <div class="page-meta">
+          <span id="dayName">Monday</span>
+          <span class="meta-divider"></span>
+          <span id="formattedDate">—</span>
+          <span id="weekLabel" class="week-label">Week 1</span>
+        </div>
+
+        <article class="paper daily-paper">
+          <div class="paper-header">
+            <h2>House Info &amp; Notes</h2>
+            <label class="date-line">Date <input id="sheetDate" type="text" readonly></label>
+          </div>
+          <section class="numbers-section">
+            <h3>Mortality Count &amp; Water</h3>
+            <div class="table-head"><span>House</span><span>Mortality</span><span>Water</span><span>Feed Silo A</span><span>Feed Silo B</span></div>
+            <div id="houseRows" class="house-rows"></div>
+          </section>
+          <section class="notes-section">
+            <h3>Notes</h3>
+            <label><span>Flock / House Notes</span><textarea data-key="notes-house" rows="3" placeholder="Add notes for today…"></textarea></label>
+            <label><span>Water Notes</span><textarea data-key="notes-water" rows="2" placeholder="Water observations…"></textarea></label>
+            <label><span>Feed / Silo Notes</span><textarea data-key="notes-feed" rows="2" placeholder="Feed and silo observations…"></textarea></label>
+            <label class="large-note"><span>Other Notes</span><textarea data-key="notes-other" rows="5" placeholder="Anything else to record…"></textarea></label>
+          </section>
+        </article>
+
+        <article class="paper flock-paper">
+          <div class="paper-header"><h2>Current Flock</h2><span class="page-hint">Freeform flock notes</span></div>
+          <textarea id="flockNotes" data-key="flock-notes" class="flock-writing" placeholder="Type or write notes about the current flock…"></textarea>
+        </article>
+        <footer class="save-status" id="saveStatus">Saved on this device</footer>
+      </section>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
