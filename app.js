@@ -135,11 +135,6 @@ document.addEventListener('input', (event) => {
   const field = event.target.closest('[data-key]');
   if (!field) return;
   localStorage.setItem(dataKey(selectedDate, field.dataset.key), field.value);
-  const legacySilo = field.dataset.key.match(/^(H[1-4])-silo-([ab])$/);
-  if (legacySilo && selectedDate === dateToISO(new Date()) && field.value !== '') {
-    const siloId = `four-${legacySilo[1]}-${legacySilo[2].toUpperCase()}`;
-    recordSiloLevel(siloId, Number(field.value), selectedDate, false);
-  }
   const status = document.querySelector('#saveStatus');
   status.textContent = 'Saved just now';
   clearTimeout(window.saveStatusTimer);
@@ -148,6 +143,12 @@ document.addEventListener('input', (event) => {
 renderRows();
 selectedDate = dateToISO(today);
 refreshDateUI();
+document.querySelectorAll('#houseRows [data-key]').forEach((field) => field.addEventListener('change', () => {
+  const legacySilo = field.dataset.key.match(/^(H[1-4])-silo-([ab])$/);
+  if (!legacySilo || selectedDate !== dateToISO(new Date()) || field.value === '') return;
+  const id = `four-${legacySilo[1]}-${legacySilo[2].toUpperCase()}`;
+  recordSiloLevel(id, Number(field.value), selectedDate, false);
+}));
 
 const siloCapacity = 35000;
 const siloSectionSize = 7000;
