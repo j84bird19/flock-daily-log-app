@@ -72,6 +72,85 @@ textarea { display: block; width: 100%; resize: vertical; min-height: 52px; padd
 .page-hint { color: #8a8880; font-size: .76rem; }
 .flock-writing { min-height: 360px; margin-top: 18px; padding: 10px; border: 0; background-color: transparent; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(158,169,175,.3) 32px); line-height: 32px; }
 .save-status { padding: 12px 2px 0; text-align: right; color: #85837b; font-size: .7rem; }
+.view-switch { display: flex; gap: 8px; padding: 18px 0 0; }
+.view-tab { min-height: 40px; padding: 0 18px; border: 1px solid #d2cec4; border-radius: 8px 8px 0 0; background: #e3e0d8; color: #67655e; font-size: .84rem; font-weight: 700; }
+.view-tab.active { border-color: #c6c2b8; border-bottom-color: var(--paper); background: var(--paper); color: #3f5f82; }
+.workspace { padding-top: 14px; }
+.silo-view { padding: 18px 0 32px; }
+.silo-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 4px 0 20px; }
+.silo-page-head h2 { margin: 5px 0 6px; font: 600 clamp(1.5rem, 3vw, 2rem) Georgia, serif; }
+.silo-page-head p { margin: 0; color: var(--muted); font-size: .88rem; }
+.silo-alert-settings { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; color: #6e6c65; font-size: .78rem; }
+.silo-alert-settings select, .secondary-button, .feed-order-form select, .feed-order-form input { min-height: 38px; border: 1px solid #d4d0c7; border-radius: 7px; background: #fffefa; padding: 0 10px; }
+.secondary-button { color: #52667c; font-weight: 650; }
+.silo-farm-group { margin: 8px 0 22px; padding: 16px; border: 1px solid #d8d5cc; border-radius: 12px; background: rgba(255,254,250,.68); }
+.farm-heading { display: flex; align-items: baseline; gap: 10px; padding: 0 2px 13px; border-bottom: 1px solid #d9d6ce; }
+.farm-heading h3, .delivery-header h3 { margin: 0; font: 600 1.2rem Georgia, serif; }
+.farm-heading span { color: #85837b; font-size: .75rem; }
+.house-silo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 13px; }
+.house-silo-card { min-width: 0; padding: 12px; border: 1px solid #dedbd2; border-radius: 10px; background: #fffefa; }
+.house-silo-title { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 10px; }
+.house-silo-title h4 { margin: 0; font: 700 1rem Georgia, serif; }
+.house-silo-title span { color: #929087; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; }
+.silo-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+.silo-unit { min-width: 0; padding: 9px 7px; border: 1px solid #e3e0d8; border-radius: 8px; background: #fbfaf6; text-align: center; }
+.silo-unit-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; font-size: .76rem; font-weight: 750; }
+.silo-unit-head .silo-status { color: #77756e; font-size: .6rem; font-weight: 650; text-transform: uppercase; }
+.silo-unit.low .silo-status { color: #ad554b; }
+.silo-illustration { position: relative; display: flex; flex-direction: column; align-items: center; height: 150px; margin: 4px auto 9px; padding-bottom: 7px; }
+.silo-roof { width: 60%; height: 16px; border: 2px solid #8e9696; border-bottom: 0; border-radius: 55% 55% 0 0 / 100% 100% 0 0; background: linear-gradient(to top, #f7f6f2, #fff); clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+.silo-cap { width: 66%; height: 23px; border: 2px solid #8e9696; border-bottom: 0; border-radius: 12px 12px 0 0; }
+.silo-ring { width: 70%; height: 21px; border: 2px solid #8e9696; border-bottom-width: 1px; border-radius: 3px; margin-top: -1px; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 5px, rgba(97,105,105,.2) 6px, transparent 7px); }
+.silo-cone { width: 67%; height: 42px; margin-top: -1px; border: 2px solid #8e9696; clip-path: polygon(0 0, 100% 0, 53% 100%, 47% 100%); }
+.silo-section { position: relative; overflow: hidden; background-color: #eeede8; }
+.silo-section::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(255,255,255,.22); pointer-events: none; }
+.silo-section[data-section="cap"] { --fill-color: #48b6c2; }
+.silo-section[data-section="ring3"] { --fill-color: #59ba55; }
+.silo-section[data-section="ring2"] { --fill-color: #e4d943; }
+.silo-section[data-section="ring1"] { --fill-color: #ee9c3c; }
+.silo-section[data-section="cone"] { --fill-color: #c84648; }
+.silo-section { background-image: linear-gradient(to top, var(--fill-color) 0%, var(--fill-color) var(--fill, 0%), #eeede8 var(--fill, 0%), #eeede8 100%); }
+.silo-legs { position: absolute; z-index: 0; bottom: 0; left: 22%; right: 22%; height: 10px; border-bottom: 4px solid #73766e; }
+.silo-legs::before, .silo-legs::after { content: ""; position: absolute; bottom: 0; width: 4px; height: 31px; background: #8b8d84; }
+.silo-legs::before { left: 0; }.silo-legs::after { right: 0; }
+.silo-readout { display: flex; align-items: baseline; justify-content: center; gap: 4px; min-height: 27px; font-size: .95rem; font-weight: 750; color: #34332f; }
+.silo-readout small { color: #88867e; font-size: .64rem; font-weight: 500; }
+.silo-level-inputs { display: grid; grid-template-columns: 1fr; gap: 5px; margin-top: 6px; }
+.silo-level-inputs input, .silo-rate-control input { width: 100%; min-width: 0; height: 32px; padding: 0 5px; border: 1px solid #d5d1c8; border-radius: 5px; background: white; text-align: center; font-size: .72rem; }
+.silo-section-entry { display: grid; grid-template-columns: minmax(0,1fr) 52px; gap: 4px; }
+.silo-section-entry select { min-width: 0; height: 32px; padding: 0 3px; border: 1px solid #d5d1c8; border-radius: 5px; background: white; font-size: .62rem; }
+.silo-estimate { min-height: 38px; margin-top: 6px; color: #68665f; font-size: .66rem; line-height: 1.4; }
+.silo-estimate strong { color: #4d647d; }
+.silo-rate-control { display: grid; grid-template-columns: 1fr 78px; gap: 5px; align-items: center; margin-top: 4px; text-align: left; }
+.silo-rate-control label { color: #77756e; font-size: .62rem; }
+.silo-rate-control[hidden] { display: none; }
+.silo-rate-mode { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 5px; margin-top: 5px; color: #77756e; text-align: left; font-size: .61rem; }
+.silo-rate-mode select { min-width: 0; height: 28px; padding: 0 3px; border: 1px solid #d5d1c8; border-radius: 5px; background: white; color: #56554f; font-size: .61rem; }
+.delivery-panel { margin-top: 20px; padding: 18px; border: 1px solid #d8d5cc; border-radius: 12px; background: var(--paper); box-shadow: var(--shadow); }
+.delivery-header { display: flex; align-items: end; justify-content: space-between; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid #dfdcd4; }
+.delivery-header h3 { margin-top: 4px; }
+.delivery-header p { margin: 0; color: #828078; font-size: .74rem; }
+.feed-order-form { display: grid; grid-template-columns: 1.1fr .7fr .55fr .9fr 1fr auto; align-items: end; gap: 8px; padding: 14px 0; }
+.feed-order-form label { display: grid; gap: 5px; color: #6f6d65; font-size: .68rem; font-weight: 700; }
+.feed-order-form input, .feed-order-form select { width: 100%; min-width: 0; height: 38px; font-size: .75rem; }
+.primary-button { height: 38px; padding: 0 15px; border: 1px solid #52667c; border-radius: 7px; background: #52667c; color: white; font-size: .78rem; font-weight: 700; }
+.feed-order-list { display: grid; gap: 8px; }
+.order-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e2dfd7; border-radius: 8px; background: #fbfaf6; }
+.order-row.received { opacity: .7; }
+.order-title { font-size: .79rem; font-weight: 750; }
+.order-detail { display: block; margin-top: 3px; color: #7f7d75; font-size: .67rem; }
+.order-state { color: #536f85; font-size: .68rem; font-weight: 750; }
+.order-row.received .order-state { color: #638062; }
+.order-actions { display: flex; gap: 5px; }
+.order-actions button { min-height: 31px; padding: 0 9px; border: 1px solid #d2cec4; border-radius: 6px; background: #fffefa; font-size: .66rem; font-weight: 650; }
+.empty-orders { padding: 15px; color: #8a8880; text-align: center; font-size: .76rem; }
+.silo-sync-note { margin: 10px 2px; color: #8a8880; text-align: right; font-size: .68rem; }
+@media (max-width: 800px) {
+  .silo-page-head { align-items: flex-start; flex-direction: column; }
+  .silo-alert-settings { justify-content: flex-start; }
+  .feed-order-form { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .feed-order-form button { grid-column: span 3; }
+}
 @media (max-width: 700px) {
   .app-shell { padding: 16px 12px 24px; }
   .topbar { align-items: flex-start; flex-direction: column; gap: 14px; padding-bottom: 16px; }
@@ -91,6 +170,23 @@ textarea { display: block; width: 100%; resize: vertical; min-height: 52px; padd
   .table-head { font-size: .55rem; }
   .house-name { font-size: .72rem; }
   .number-input { height: 29px; font-size: .75rem; }
+  .view-switch { padding-top: 13px; }
+  .view-tab { min-height: 38px; padding: 0 14px; font-size: .78rem; }
+  .silo-view { padding-top: 14px; }
+  .silo-farm-group { padding: 10px; }
+  .house-silo-grid { gap: 7px; }
+  .house-silo-card { padding: 8px 5px; }
+  .silo-pair { gap: 4px; }
+  .silo-unit { padding: 7px 4px; }
+  .silo-illustration { height: 132px; }
+  .silo-cap { height: 20px; }
+  .silo-ring { height: 19px; }
+  .silo-cone { height: 36px; }
+  .delivery-panel { padding: 12px; }
+  .delivery-header { align-items: flex-start; flex-direction: column; }
+  .order-row { grid-template-columns: 1fr auto; gap: 6px; }
+  .order-state { grid-row: 2; }
+  .order-actions { grid-row: 1 / span 2; grid-column: 2; flex-direction: column; }
 }
 @media (max-width: 390px) {
   .workspace { grid-template-columns: 55px minmax(0,1fr); gap: 6px; }
@@ -98,4 +194,9 @@ textarea { display: block; width: 100%; resize: vertical; min-height: 52px; padd
   .table-head, .house-row { gap: 2px; }
   .table-head { font-size: .49rem; }
   .number-input { padding: 0 2px; }
+  .house-silo-grid { grid-template-columns: 1fr; }
+  .silo-pair { gap: 8px; }
+  .silo-illustration { height: 148px; }
+  .feed-order-form { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .feed-order-form button { grid-column: span 2; }
 }

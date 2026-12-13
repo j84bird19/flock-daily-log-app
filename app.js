@@ -135,6 +135,11 @@ document.addEventListener('input', (event) => {
   const field = event.target.closest('[data-key]');
   if (!field) return;
   localStorage.setItem(dataKey(selectedDate, field.dataset.key), field.value);
+  const legacySilo = field.dataset.key.match(/^(H[1-4])-silo-([ab])$/);
+  if (legacySilo && selectedDate === dateToISO(new Date()) && field.value !== '') {
+    const siloId = `four-${legacySilo[1]}-${legacySilo[2].toUpperCase()}`;
+    recordSiloLevel(siloId, Number(field.value), selectedDate, false);
+  }
   const status = document.querySelector('#saveStatus');
   status.textContent = 'Saved just now';
   clearTimeout(window.saveStatusTimer);
@@ -143,3 +148,299 @@ document.addEventListener('input', (event) => {
 renderRows();
 selectedDate = dateToISO(today);
 refreshDateUI();
+
+const siloCapacity = 35000;
+const siloSectionSize = 7000;
+const siloStateKey = 'flock-log-silo-state-v1';
+const siloSections = [
+  { key: 'cone', name: 'Cone' },
+  { key: 'ring1', name: 'Ring 1' },
+  { key: 'ring2', name: 'Ring 2' },
+  { key: 'ring3', name: 'Ring 3' },
+  { key: 'cap', name: 'Cap' }
+];
+const siloGroups = [
+  { id: 'four', label: 'The 4-Barn', houses: ['H1', 'H2', 'H3', 'H4'], host: '#fourBarnSilos' },
+  { id: 'rebel', label: 'Rebel Creek', houses: ['H1', 'H2'], host: '#rebelSilos' }
+];
+function emptySiloState() { return { levels: {}, levelUpdatedAt: {}, history: {}, manualRates: {}, rateModes: {}, orders: [], threshold: 7000, notified: {} }; }
+function loadSiloState() {
+  try { return { ...emptySiloState(), ...(JSON.parse(localStorage.getItem(siloStateKey)) || {}) }; }
+  catch { return emptySiloState(); }
+}
+let siloState = loadSiloState();
+function saveSiloState() { localStorage.setItem(siloStateKey, JSON.stringify(siloState)); }
+function siloId(groupId, house, line) { return `${groupId}-${house}-${line}`; }
+function legacySiloKey(id) {
+  const match = id.match(/^four-(H[1-4])-([AB])$/);
+  return match ? `${match[1]}-silo-${match[2].toLowerCase()}` : null;
+}
+function isoToday() { return dateToISO(new Date()); }
+function legacySiloHistory(id) {
+  const legacy = legacySiloKey(id);
+  if (!legacy) return [];
+  const readings = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    const match = key && key.match(/^daily-log:(\d{4}-\d{2}-\d{2}):(.+)$/);
+    if (!match || match[2] !== legacy) continue;
+    const raw = localStorage.getItem(key);
+    if (raw === null || raw.trim() === '') continue;
+    const value = Number(raw);
+    if (Number.isFinite(value) && value >= 0 && value <= siloCapacity) readings.push({ date: match[1], pounds: value });
+  }
+  return readings;
+}
+function siloHistory(id) {
+  const byDate = new Map();
+  legacySiloHistory(id).forEach((reading) => byDate.set(reading.date, reading));
+  (siloState.history[id] || []).forEach((reading) => byDate.set(reading.date, reading));
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+function currentSiloLevel(id) {
+  const saved = Number(siloState.levels[id]);
+  let observedLevel = null;
+  let observedAt = null;
+  if (Number.isFinite(saved) && siloState.levels[id] !== '' && siloState.levels[id] !== null && saved >= 0) {
+    observedLevel = saved;
+    observedAt = siloState.levelUpdatedAt[id] || null;
+  } else {
+    const readings = siloHistory(id);
+    if (readings.length) {
+      const latest = readings[readings.length - 1];
+      observedLevel = Number(latest.pounds);
+      observedAt = latest.timestamp || `${latest.date}T12:00:00`;
+    }
+  }
+  if (observedLevel === null || !Number.isFinite(observedLevel)) return null;
+  const elapsedDays = observedAt ? Math.max(0, (Date.now() - new Date(observedAt).getTime()) / 86400000) : 0;
+  return Math.max(0, Math.min(siloCapacity, observedLevel - dailyUseRate(id) * elapsedDays));
+}
+function automaticDailyUse(id) {
+  const readings = siloHistory(id).filter((reading) => Number.isFinite(Number(reading.pounds)));
+  const usage = [];
+  for (let i = 1; i < readings.length; i++) {
+    const days = (new Date(`${readings[i].date}T12:00:00`) - new Date(`${readings[i - 1].date}T12:00:00`)) / 86400000;
+    const decrease = Number(readings[i - 1].pounds) - Number(readings[i].pounds);
+    if (days > 0 && decrease > 0) usage.push({ decrease, days });
+  }
+  const recent = usage.slice(-7);
+  if (!recent.length) return 0;
+  return recent.reduce((sum, item) => sum + item.decrease, 0) / recent.reduce((sum, item) => sum + item.days, 0);
+}
+function dailyUseRate(id) {
+  if (siloState.rateModes[id] === 'manual') return Number(siloState.manualRates[id]) || 0;
+  return automaticDailyUse(id);
+}
+function recordSiloLevel(id, pounds, date = isoToday(), writeDailyLog = true) {
+  const value = Number(pounds);
+  if (!Number.isFinite(value) || value < 0 || value > siloCapacity) return;
+  siloState.levels[id] = value;
+  siloState.levelUpdatedAt[id] = new Date().toISOString();
+  const history = siloState.history[id] || [];
+  const existingIndex = history.findIndex((item) => item.date === date);
+  if (existingIndex >= 0) history[existingIndex] = { date, pounds: value, timestamp: siloState.levelUpdatedAt[id] };
+  else history.push({ date, pounds: value, timestamp: siloState.levelUpdatedAt[id] });
+  history.sort((a, b) => a.date.localeCompare(b.date));
+  siloState.history[id] = history;
+  const oldKey = legacySiloKey(id);
+  if (writeDailyLog && oldKey && date === isoToday()) localStorage.setItem(dataKey(date, oldKey), String(value));
+  saveSiloState();
+  updateSiloCard(id);
+  updateLowLevelWarnings();
+}
+function formatLevel(value) {
+  return value === null ? '—' : `${Math.round(value).toLocaleString()} lb`;
+}
+function levelToSection(level) {
+  const value = Math.max(0, Math.min(siloCapacity, Number(level) || 0));
+  const index = Math.min(siloSections.length - 1, Math.floor(value / siloSectionSize));
+  const percent = index === siloSections.length - 1 && value >= siloCapacity ? 100 : (value - index * siloSectionSize) / siloSectionSize * 100;
+  return { index, percent: Math.round(percent * 10) / 10 };
+}
+function levelEstimate(id, level) {
+  if (level === null) return 'Enter a current silo level to start the estimate.';
+  const rate = dailyUseRate(id);
+  if (!rate) return 'Add another reading over time or enter daily use for an estimate.';
+  const days = Math.max(0, level / rate);
+  const emptyAt = new Date(Date.now() + days * 86400000);
+  const timeLabel = days < 1 ? `about ${Math.max(1, Math.round(days * 24))} hr` : `about ${days.toFixed(1)} days`;
+  return `<strong>Switch in about ${timeLabel}</strong><br>${Math.round(rate).toLocaleString()} lb/day · near ${new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric' }).format(emptyAt)}`;
+}
+function renderSiloCard(group, house, line) {
+  const id = siloId(group.id, house, line);
+  const sections = [...siloSections].reverse().map((section) => section.key === 'cone'
+    ? `<div class="silo-cone silo-section" data-section="${section.key}"></div>`
+    : section.key === 'cap'
+      ? `<div class="silo-cap silo-section" data-section="${section.key}"></div>`
+      : `<div class="silo-ring silo-section" data-section="${section.key}"></div>`).join('');
+  const options = siloSections.map((section, index) => `<option value="${index}">${section.name}</option>`).join('');
+  return `<article class="silo-unit" data-silo-card="${id}">
+    <div class="silo-unit-head"><span>${line}</span><span class="silo-status" data-silo-status="${id}">No reading</span></div>
+    <div class="silo-illustration" role="img" aria-label="${group.label} ${house} silo ${line}">
+      <div class="silo-roof"></div>${sections}<div class="silo-legs"></div>
+    </div>
+    <div class="silo-readout"><span data-silo-readout="${id}">—</span></div>
+    <div class="silo-level-inputs">
+      <input type="number" min="0" max="35000" step="1" inputmode="numeric" data-silo-level="${id}" aria-label="${house} silo ${line} level in pounds" placeholder="Pounds">
+      <div class="silo-section-entry"><select data-silo-section="${id}" aria-label="${house} silo ${line} section">${options}</select><input type="number" min="0" max="100" step="0.1" inputmode="decimal" data-silo-section-pct="${id}" aria-label="${house} silo ${line} percent of section" placeholder="%"></div>
+    </div>
+    <div class="silo-estimate" data-silo-estimate="${id}"></div>
+    <label class="silo-rate-mode"><span>Use rate</span><select data-rate-mode="${id}" aria-label="${house} silo ${line} usage rate source"><option value="auto">From flock log</option><option value="manual">Enter daily use</option></select></label>
+    <div class="silo-rate-control" data-rate-control="${id}" hidden><label for="rate-${id}">Daily use (lb)</label><input id="rate-${id}" type="number" min="0" step="1" inputmode="numeric" data-silo-rate="${id}" placeholder="per day"></div>
+  </article>`;
+}
+function renderSilos() {
+  siloGroups.forEach((group) => {
+    const host = document.querySelector(group.host);
+    host.innerHTML = group.houses.map((house) => `<article class="house-silo-card"><header class="house-silo-title"><h4>${house}</h4><span>${group.label}</span></header><div class="silo-pair">${['A', 'B'].map((line) => renderSiloCard(group, house, line)).join('')}</div></article>`).join('');
+  });
+  document.querySelectorAll('[data-silo-card]').forEach((card) => updateSiloCard(card.dataset.siloCard));
+  document.querySelectorAll('[data-silo-level]').forEach((field) => field.addEventListener('change', () => {
+    const id = field.dataset.siloLevel;
+    const value = Number(field.value);
+    if (field.value === '' || value < 0 || value > siloCapacity) { field.value = currentSiloLevel(id) ?? ''; return; }
+    recordSiloLevel(id, value);
+  }));
+  document.querySelectorAll('[data-silo-section-pct]').forEach((field) => field.addEventListener('change', () => {
+    const id = field.dataset.siloSectionPct;
+    const pct = Math.max(0, Math.min(100, Number(field.value) || 0));
+    const sectionIndex = Number(document.querySelector(`[data-silo-section="${id}"]`).value);
+    recordSiloLevel(id, sectionIndex * siloSectionSize + pct / 100 * siloSectionSize);
+  }));
+  document.querySelectorAll('[data-silo-section]').forEach((field) => field.addEventListener('change', () => {
+    const pct = Number(document.querySelector(`[data-silo-section-pct="${field.dataset.siloSection}"]`).value) || 0;
+    recordSiloLevel(field.dataset.siloSection, Number(field.value) * siloSectionSize + pct / 100 * siloSectionSize);
+  }));
+  document.querySelectorAll('[data-silo-rate]').forEach((field) => {
+    field.value = siloState.manualRates[field.dataset.siloRate] || '';
+    field.addEventListener('change', () => {
+      const value = Math.max(0, Number(field.value) || 0);
+      siloState.manualRates[field.dataset.siloRate] = value;
+      siloState.rateModes[field.dataset.siloRate] = 'manual';
+      saveSiloState();
+      updateSiloCard(field.dataset.siloRate);
+    });
+  });
+  document.querySelectorAll('[data-rate-mode]').forEach((field) => {
+    field.value = siloState.rateModes[field.dataset.rateMode] || 'auto';
+    field.addEventListener('change', () => {
+      const id = field.dataset.rateMode;
+      siloState.rateModes[id] = field.value;
+      saveSiloState(); updateSiloCard(id);
+    });
+  });
+  updateLowLevelWarnings();
+}
+function updateSiloCard(id) {
+  const card = document.querySelector(`[data-silo-card="${id}"]`);
+  if (!card) return;
+  const level = currentSiloLevel(id);
+  const readout = card.querySelector(`[data-silo-readout="${id}"]`);
+  readout.textContent = formatLevel(level);
+  const poundsField = card.querySelector(`[data-silo-level="${id}"]`);
+  if (document.activeElement !== poundsField) poundsField.value = level === null ? '' : Math.round(level);
+  const selected = levelToSection(level || 0);
+  const sectionSelect = card.querySelector(`[data-silo-section="${id}"]`);
+  const sectionPct = card.querySelector(`[data-silo-section-pct="${id}"]`);
+  if (document.activeElement !== sectionSelect && document.activeElement !== sectionPct) {
+    sectionSelect.value = String(selected.index);
+    sectionPct.value = level === null ? '' : selected.percent;
+  }
+  siloSections.forEach((section, index) => {
+    const filled = level === null ? 0 : Math.max(0, Math.min(100, (level - index * siloSectionSize) / siloSectionSize * 100));
+    card.querySelector(`[data-section="${section.key}"]`).style.setProperty('--fill', `${filled}%`);
+  });
+  const status = card.querySelector(`[data-silo-status="${id}"]`);
+  const low = level !== null && level <= Number(siloState.threshold || 7000);
+  card.classList.toggle('low', low);
+  status.textContent = level === null ? 'No reading' : level === 0 ? 'Empty' : low ? 'Low' : 'Ready';
+  card.querySelector(`[data-silo-estimate="${id}"]`).innerHTML = levelEstimate(id, level);
+  const rateControl = card.querySelector(`[data-rate-control="${id}"]`);
+  rateControl.hidden = siloState.rateModes[id] !== 'manual';
+  const rateMode = card.querySelector(`[data-rate-mode="${id}"]`);
+  if (document.activeElement !== rateMode) rateMode.value = siloState.rateModes[id] || 'auto';
+}
+function updateLowLevelWarnings() {
+  const select = document.querySelector('#lowLevelThreshold');
+  select.value = String(siloState.threshold || 7000);
+  siloGroups.forEach((group) => group.houses.forEach((house) => ['A', 'B'].forEach((line) => {
+    const id = siloId(group.id, house, line);
+    const level = currentSiloLevel(id);
+    if (level === null || level > Number(siloState.threshold || 7000) || !('Notification' in window) || Notification.permission !== 'granted') return;
+    if (siloState.notified[id] === isoToday()) return;
+    new Notification(`Low feed silo: ${group.label} ${house} ${line}`, { body: `${Math.round(level).toLocaleString()} lb remaining. Estimated switch time: ${dailyUseRate(id) ? levelEstimate(id, level).replace(/<[^>]*>/g, ' ') : 'enter a use rate to estimate.'}` });
+    siloState.notified[id] = isoToday();
+    saveSiloState();
+  })));
+}
+function renderOrders() {
+  const host = document.querySelector('#feedOrderList');
+  const orders = [...siloState.orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  if (!orders.length) { host.innerHTML = '<div class="empty-orders">No feed orders entered.</div>'; return; }
+  host.innerHTML = orders.map((order) => `<article class="order-row${order.status === 'received' ? ' received' : ''}" data-order-row="${order.id}">
+    <div><span class="order-title">${order.farmLabel} · ${order.house} · Silo ${order.line}</span><span class="order-detail">${Number(order.amount).toLocaleString()} lb${order.eta ? ` · Expected ${new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(order.eta))}` : ''}</span></div>
+    <span class="order-state">${order.status === 'received' ? 'Received' : 'On the way'}</span>
+    <div class="order-actions">${order.status !== 'received' ? `<button type="button" data-receive-order="${order.id}">Mark received</button>` : ''}<button type="button" data-delete-order="${order.id}" aria-label="Remove order">Remove</button></div>
+  </article>`).join('');
+  host.querySelectorAll('[data-receive-order]').forEach((button) => button.addEventListener('click', () => receiveFeedOrder(button.dataset.receiveOrder)));
+  host.querySelectorAll('[data-delete-order]').forEach((button) => button.addEventListener('click', () => {
+    siloState.orders = siloState.orders.filter((order) => order.id !== button.dataset.deleteOrder);
+    saveSiloState(); renderOrders();
+  }));
+}
+function updateOrderHouses() {
+  const group = siloGroups.find((item) => item.id === document.querySelector('#orderFarm').value);
+  document.querySelector('#orderHouse').innerHTML = group.houses.map((house) => `<option value="${house}">${house}</option>`).join('');
+}
+function receiveFeedOrder(orderId) {
+  const order = siloState.orders.find((item) => item.id === orderId);
+  if (!order || order.status === 'received') return;
+  const id = siloId(order.groupId, order.house, order.line);
+  const current = currentSiloLevel(id) || 0;
+  const total = current + Number(order.amount);
+  if (total > siloCapacity) {
+    window.alert(`That would put this silo at ${Math.round(total).toLocaleString()} lb, above its 35,000 lb capacity. Update the current level or order amount first.`);
+    return;
+  }
+  order.status = 'received';
+  order.receivedAt = new Date().toISOString();
+  recordSiloLevel(id, total);
+  saveSiloState(); renderOrders(); updateLowLevelWarnings();
+}
+document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => {
+  const isSiloView = button.dataset.view === 'silos';
+  document.querySelectorAll('[data-view]').forEach((tab) => tab.classList.toggle('active', tab === button));
+  document.querySelector('#dailyView').hidden = isSiloView;
+  document.querySelector('#siloView').hidden = !isSiloView;
+  if (isSiloView) { renderSilos(); renderOrders(); }
+  else loadFields();
+}));
+document.querySelector('#feedOrderForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const group = siloGroups.find((item) => item.id === document.querySelector('#orderFarm').value);
+  const amount = Number(document.querySelector('#orderAmount').value);
+  if (!group || !Number.isFinite(amount) || amount <= 0) return;
+  siloState.orders.push({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    groupId: group.id, farmLabel: group.label,
+    house: document.querySelector('#orderHouse').value,
+    line: document.querySelector('#orderSilo').value,
+    amount, eta: document.querySelector('#orderEta').value || '',
+    status: 'pending', createdAt: new Date().toISOString()
+  });
+  saveSiloState(); event.target.reset(); updateOrderHouses(); renderOrders();
+});
+document.querySelector('#orderFarm').addEventListener('change', updateOrderHouses);
+document.querySelector('#lowLevelThreshold').addEventListener('change', (event) => {
+  siloState.threshold = Number(event.target.value) || 7000; saveSiloState();
+  siloGroups.forEach((group) => group.houses.forEach((house) => ['A', 'B'].forEach((line) => updateSiloCard(siloId(group.id, house, line)))));
+  updateLowLevelWarnings();
+});
+document.querySelector('#enableSiloAlerts').addEventListener('click', async () => {
+  if (!('Notification' in window)) { window.alert('Phone alerts are not available in this browser.'); return; }
+  const permission = await Notification.requestPermission();
+  document.querySelector('#siloSyncStatus').textContent = permission === 'granted' ? 'Phone alerts enabled while the flock log is open.' : 'Phone alerts were not enabled. Low silo warnings will still show on the dashboard.';
+  if (permission === 'granted') updateLowLevelWarnings();
+});
+updateOrderHouses();
