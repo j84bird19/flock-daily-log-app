@@ -22,7 +22,12 @@
       </div>
     </header>
 
-    <div class="workspace">
+    <nav class="view-switch" aria-label="Flock log sections">
+      <button class="view-tab active" type="button" data-view="daily">Daily Log</button>
+      <button class="view-tab" type="button" data-view="silos">Silo Timer</button>
+    </nav>
+
+    <div class="workspace" id="dailyView">
       <aside class="week-rail" aria-label="Weeks">
         <div class="rail-title">WEEKS</div>
         <nav id="weekTabs" class="week-tabs"></nav>
@@ -66,6 +71,48 @@
         <footer class="save-status" id="saveStatus">Saved on this device</footer>
       </section>
     </div>
+
+    <section class="silo-view" id="siloView" hidden aria-labelledby="siloViewTitle">
+      <header class="silo-page-head">
+        <div>
+          <span class="eyebrow">FEED INVENTORY</span>
+          <h2 id="siloViewTitle">Silo Timer</h2>
+          <p>Track current levels, upcoming deliveries, and estimated switch times.</p>
+        </div>
+        <div class="silo-alert-settings">
+          <label for="lowLevelThreshold">Low level warning</label>
+          <select id="lowLevelThreshold">
+            <option value="7000">Under 7,000 lb</option>
+            <option value="14000">Under 14,000 lb</option>
+            <option value="21000">Under 21,000 lb</option>
+          </select>
+          <button type="button" id="enableSiloAlerts" class="secondary-button">Enable phone alerts</button>
+        </div>
+      </header>
+
+      <section class="silo-farm-group" aria-labelledby="fourBarnHeading">
+        <div class="farm-heading"><h3 id="fourBarnHeading">The 4-Barn</h3><span>H1–H4</span></div>
+        <div class="house-silo-grid" id="fourBarnSilos"></div>
+      </section>
+      <section class="silo-farm-group" aria-labelledby="rebelHeading">
+        <div class="farm-heading"><h3 id="rebelHeading">Rebel Creek</h3><span>H1–H2</span></div>
+        <div class="house-silo-grid rebel-grid" id="rebelSilos"></div>
+      </section>
+
+      <section class="delivery-panel" aria-labelledby="deliveryHeading">
+        <div class="delivery-header"><div><span class="eyebrow">INCOMING FEED</span><h3 id="deliveryHeading">Feed Orders</h3></div><p>Orders stay separate from silo inventory until marked received.</p></div>
+        <form id="feedOrderForm" class="feed-order-form">
+          <label>Farm<select id="orderFarm" required><option value="four">The 4-Barn</option><option value="rebel">Rebel Creek</option></select></label>
+          <label>House<select id="orderHouse" required></select></label>
+          <label>Silo<select id="orderSilo" required><option value="A">A</option><option value="B">B</option></select></label>
+          <label>Amount (lb)<input id="orderAmount" type="number" min="1" step="1" inputmode="numeric" required placeholder="e.g. 7000"></label>
+          <label>Expected arrival<input id="orderEta" type="datetime-local"></label>
+          <button class="primary-button" type="submit">Add order</button>
+        </form>
+        <div id="feedOrderList" class="feed-order-list" aria-live="polite"></div>
+      </section>
+      <p class="silo-sync-note" id="siloSyncStatus">Silo readings and orders are saved with this flock log on this device.</p>
+    </section>
   </main>
   <script src="app.js"></script>
 </body>
