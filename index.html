@@ -5,15 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f1e9">
   <title>House Info & Notes</title>
-  <link rel="stylesheet" href="styles.css?v=single-silo-tab">
+  <link rel="stylesheet" href="styles.css?v=restore-notebook-layout">
 </head>
 <body>
   <main class="app-shell">
     <header class="topbar">
-      <div class="brand-block">
-        <span class="eyebrow">DAILY RECORD</span>
-        <h1>House Info &amp; Notes</h1>
-      </div>
       <div class="date-controls" aria-label="Choose day">
         <button class="icon-button" id="previousDay" aria-label="Previous day">‹</button>
         <input type="date" id="datePicker" aria-label="Selected date">
@@ -22,54 +18,50 @@
       </div>
     </header>
 
-    <nav class="view-switch" aria-label="Flock log sections">
-      <button class="view-tab" type="button" data-view="silos" aria-pressed="false">Silo Timer</button>
-    </nav>
-
     <div class="workspace" id="dailyView">
-      <aside class="week-rail" aria-label="Weeks">
-        <div class="rail-title">WEEKS</div>
-        <nav id="weekTabs" class="week-tabs"></nav>
-        <div class="rail-gap" aria-hidden="true"></div>
-        <nav id="spareWeekTabs" class="week-tabs spare-tabs" aria-label="Spare weeks"></nav>
-        <button id="addWeek" class="add-week" type="button" title="Add another week">＋</button>
-      </aside>
-
       <section class="day-area">
-        <nav id="dayTabs" class="day-tabs" aria-label="Days of the week"></nav>
-        <div class="page-meta">
-          <span id="dayName">Monday</span>
-          <span class="meta-divider"></span>
-          <span id="formattedDate">—</span>
-          <span id="weekLabel" class="week-label">Week 1</span>
-        </div>
-
         <article class="paper daily-paper">
+          <nav id="dayTabs" class="day-tabs" aria-label="Days of the week"></nav>
           <div class="paper-header">
             <h2>House Info &amp; Notes</h2>
             <label class="date-line">Date <input id="sheetDate" type="text" readonly></label>
           </div>
           <section class="numbers-section">
             <h3>Mortality Count &amp; Water</h3>
-            <div class="table-head"><span>House</span><span>Mortality</span><span>Water</span><span>Feed Silo A</span><span>Feed Silo B</span></div>
-            <div id="houseRows" class="house-rows"></div>
+            <div class="mortality-grid">
+              <div class="farm-number-group"><h4>Mortality Total Farm</h4><div id="fourBarnRows" class="house-rows"></div></div>
+              <div class="farm-number-group rebel-number-group"><h4>Rebel Creek</h4><div id="rebelRows" class="house-rows"></div></div>
+            </div>
           </section>
           <section class="notes-section">
-            <h3>Notes</h3>
-            <label><span>Flock / House Notes</span><textarea data-key="notes-house" rows="3" placeholder="Add notes for today…"></textarea></label>
-            <label><span>Water Notes</span><textarea data-key="notes-water" rows="2" placeholder="Water observations…"></textarea></label>
-            <label><span>Feed / Silo Notes</span><textarea data-key="notes-feed" rows="2" placeholder="Feed and silo observations…"></textarea></label>
-            <label class="large-note"><span>Other Notes</span><textarea data-key="notes-other" rows="5" placeholder="Anything else to record…"></textarea></label>
+            <h3>NOTES</h3>
+            <div class="notes-with-farm-label"><span class="vertical-farm-label">4 - BARN</span><div class="notes-stack">
+              <label class="house-note"><span>H1</span><textarea data-key="notes-H1" aria-label="The 4-Barn H1 notes"></textarea></label>
+              <label class="house-note"><span>H2</span><textarea data-key="notes-H2" aria-label="The 4-Barn H2 notes"></textarea></label>
+              <label class="house-note"><span>H3</span><textarea data-key="notes-H3" aria-label="The 4-Barn H3 notes"></textarea></label>
+              <label class="house-note"><span>H4</span><textarea data-key="notes-H4" aria-label="The 4-Barn H4 notes"></textarea></label>
+            </div></div>
+            <div class="notes-with-farm-label"><span class="vertical-farm-label">REBEL CREEK</span><div class="notes-stack">
+              <label class="house-note"><span>H1</span><textarea data-key="notes-rebel-H1" aria-label="Rebel Creek H1 notes"></textarea></label>
+              <label class="house-note"><span>H2</span><textarea data-key="notes-rebel-H2" aria-label="Rebel Creek H2 notes"></textarea></label>
+            </div></div>
+            <label class="other-note"><span>Other</span><textarea data-key="notes-other" aria-label="Other notes"></textarea></label>
           </section>
         </article>
-
-        <article class="paper flock-paper">
-          <div class="paper-header"><h2>Current Flock</h2><span class="page-hint">Freeform flock notes</span></div>
-          <textarea id="flockNotes" data-key="flock-notes" class="flock-writing" placeholder="Type or write notes about the current flock…"></textarea>
-        </article>
-        <footer class="save-status" id="saveStatus">Saved on this device</footer>
       </section>
+      <aside class="week-rail" aria-label="Weeks">
+        <nav id="weekTabs" class="week-tabs"></nav>
+        <nav id="spareWeekTabs" class="week-tabs spare-tabs" aria-label="Spare weeks"></nav>
+        <button id="addWeek" class="add-week" type="button" title="Add another week">＋</button>
+      </aside>
     </div>
+
+    <footer class="action-bar">
+      <button type="button" id="switchForm" class="footer-button">Switch Form</button>
+      <span class="save-status" id="saveStatus">Saved on this device</span>
+      <button type="button" id="shareMortality" class="footer-button">Share Mortality Counts</button>
+      <button type="button" id="emailFeedInventory" class="footer-button">Email Feed Inventory</button>
+    </footer>
 
     <section class="silo-view" id="siloView" hidden aria-labelledby="siloViewTitle">
       <header class="silo-page-head">
@@ -113,6 +105,6 @@
       <p class="silo-sync-note" id="siloSyncStatus">Silo readings and orders are saved with this flock log on this device.</p>
     </section>
   </main>
-  <script src="app.js?v=single-silo-tab"></script>
+  <script src="app.js?v=restore-notebook-layout"></script>
 </body>
 </html>
