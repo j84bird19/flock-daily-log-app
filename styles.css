@@ -207,7 +207,7 @@ body { background: #e8e9e9; }
 .topbar, .view-switch { display: none; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 54px; gap: 0; align-items: stretch; padding: 0; }
 .day-area { min-width: 0; padding: 0 0 0 4px; }
-.paper.daily-paper { min-height: calc(100vh - 70px); margin: 0; padding: 16px 14px 28px 28px; border: 3px solid #454744; outline: 3px solid #8298b1; outline-offset: 3px; box-shadow: none; background-color: #fff; }
+.paper.daily-paper { overflow: visible; min-height: calc(100vh - 70px); margin: 0; padding: 16px 14px 28px 28px; border: 3px solid #454744; outline: 3px solid #8298b1; outline-offset: 3px; box-shadow: none; background-color: #fff; }
 .paper.daily-paper::before { left: 92px; background: #c99595; }
 .paper.daily-paper::after { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(158,169,175,.19) 32px); }
 .day-tabs { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 3px; margin: -1px -10px 14px -24px; border: 0; }
