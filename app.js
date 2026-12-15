@@ -423,9 +423,6 @@ document.querySelectorAll('[data-view]').forEach((button) => button.addEventList
   if (isSiloView) { renderSilos(); renderOrders(); }
   else loadFields();
 }));
-document.querySelector('#switchForm').addEventListener('click', () => {
-  document.querySelector('[data-view="silos"]').click();
-});
 document.querySelector('#feedOrderForm').addEventListener('submit', (event) => {
   event.preventDefault();
   const group = siloGroups.find((item) => item.id === document.querySelector('#orderFarm').value);
