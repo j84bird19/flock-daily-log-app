@@ -410,8 +410,12 @@ function receiveFeedOrder(orderId) {
   saveSiloState(); renderOrders(); updateLowLevelWarnings();
 }
 document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => {
-  const isSiloView = button.dataset.view === 'silos';
-  document.querySelectorAll('[data-view]').forEach((tab) => tab.classList.toggle('active', tab === button));
+  const isSiloView = button.dataset.view === 'silos' && button.getAttribute('aria-pressed') !== 'true';
+  document.querySelectorAll('[data-view]').forEach((tab) => {
+    const active = tab.dataset.view === 'silos' ? isSiloView : !isSiloView;
+    tab.classList.toggle('active', active);
+    if (tab.dataset.view === 'silos') tab.setAttribute('aria-pressed', String(isSiloView));
+  });
   document.querySelector('#dailyView').hidden = isSiloView;
   document.querySelector('#siloView').hidden = !isSiloView;
   if (isSiloView) { renderSilos(); renderOrders(); }
