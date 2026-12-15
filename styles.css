@@ -75,7 +75,7 @@ textarea { display: block; width: 100%; resize: vertical; min-height: 52px; padd
 .view-switch { display: flex; gap: 8px; padding: 18px 0 0; }
 .view-tab { min-height: 40px; padding: 0 18px; border: 1px solid #d2cec4; border-radius: 8px 8px 0 0; background: #e3e0d8; color: #67655e; font-size: .84rem; font-weight: 700; }
 .view-tab.active { border-color: #c6c2b8; border-bottom-color: var(--paper); background: var(--paper); color: #3f5f82; }
-.workspace { padding-top: 14px; }
+.workspace { padding-top: 24px; }
 .silo-view { padding: 18px 0 32px; }
 .silo-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 4px 0 20px; }
 .silo-page-head h2 { margin: 5px 0 6px; font: 600 clamp(1.5rem, 3vw, 2rem) Georgia, serif; }
