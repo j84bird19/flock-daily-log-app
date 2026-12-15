@@ -72,7 +72,9 @@ function renderDays() {
   dayNames.forEach((day, index) => {
     const button = document.createElement('button');
     button.className = `day-tab${index === selectedDay ? ' active' : ''}`;
-    button.innerHTML = `${day}<span class="day-short">${index === selectedDay ? formatDate(new Date(selectedDate + 'T12:00:00')) : shortDays[index]}</span>`;
+    const date = startOfWeek(new Date(selectedDate + 'T12:00:00'));
+    date.setDate(date.getDate() + index);
+    button.innerHTML = `<strong>${day}</strong><span class="day-short">${date.toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' })}</span>`;
     button.addEventListener('click', () => {
       const date = startOfWeek(new Date(selectedDate + 'T12:00:00'));
       date.setDate(date.getDate() + index);
@@ -82,18 +84,22 @@ function renderDays() {
   });
 }
 function renderRows() {
-  const host = document.querySelector('#houseRows');
-  host.innerHTML = '';
-  ['H1', 'H2', 'H3', 'H4'].forEach((house) => {
-    const row = document.createElement('div');
-    row.className = 'house-row';
-    row.innerHTML = `<span class="house-name">${house}</span>
-      <input class="number-input" type="number" min="0" inputmode="numeric" aria-label="${house} mortality count" data-key="${house}-mortality">
-      <input class="number-input" type="number" min="0" inputmode="decimal" aria-label="${house} water reading" data-key="${house}-water">
-      <input class="number-input" type="number" min="0" inputmode="decimal" aria-label="${house} feed silo A reading" data-key="${house}-silo-a">
-      <input class="number-input" type="number" min="0" inputmode="decimal" aria-label="${house} feed silo B reading" data-key="${house}-silo-b">`;
-    host.append(row);
-  });
+  const addRows = (host, houses, prefix = '') => {
+    host.innerHTML = '';
+    houses.forEach((house) => {
+      const row = document.createElement('div');
+      row.className = 'house-row';
+      const key = prefix ? `${prefix}-${house}` : house;
+      row.innerHTML = `<span class="house-name">${house}</span>
+        <input class="number-input" type="number" min="0" inputmode="numeric" aria-label="${key} first count" data-key="${key}-mortality">
+        <input class="number-input" type="number" min="0" inputmode="numeric" aria-label="${key} second count" data-key="${key}-water">
+        <span class="cull-label">Cull</span>
+        <input class="number-input" type="number" min="0" inputmode="numeric" aria-label="${key} cull count" data-key="${key}-cull">`;
+      host.append(row);
+    });
+  };
+  addRows(document.querySelector('#fourBarnRows'), ['H1', 'H2', 'H3', 'H4']);
+  addRows(document.querySelector('#rebelRows'), ['H1', 'H2'], 'rebel');
 }
 function loadFields() {
   document.querySelectorAll('[data-key]').forEach((field) => {
@@ -143,7 +149,7 @@ document.addEventListener('input', (event) => {
 renderRows();
 selectedDate = dateToISO(today);
 refreshDateUI();
-document.querySelectorAll('#houseRows [data-key]').forEach((field) => field.addEventListener('change', () => {
+document.querySelectorAll('#fourBarnRows [data-key]').forEach((field) => field.addEventListener('change', () => {
   const legacySilo = field.dataset.key.match(/^(H[1-4])-silo-([ab])$/);
   if (!legacySilo || selectedDate !== dateToISO(new Date()) || field.value === '') return;
   const id = `four-${legacySilo[1]}-${legacySilo[2].toUpperCase()}`;
@@ -410,17 +416,16 @@ function receiveFeedOrder(orderId) {
   saveSiloState(); renderOrders(); updateLowLevelWarnings();
 }
 document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => {
-  const isSiloView = button.dataset.view === 'silos' && button.getAttribute('aria-pressed') !== 'true';
-  document.querySelectorAll('[data-view]').forEach((tab) => {
-    const active = tab.dataset.view === 'silos' ? isSiloView : !isSiloView;
-    tab.classList.toggle('active', active);
-    if (tab.dataset.view === 'silos') tab.setAttribute('aria-pressed', String(isSiloView));
-  });
+  const isSiloView = button.dataset.view === 'silos';
+  document.querySelectorAll('[data-view]').forEach((tab) => tab.classList.toggle('active', tab === button));
   document.querySelector('#dailyView').hidden = isSiloView;
   document.querySelector('#siloView').hidden = !isSiloView;
   if (isSiloView) { renderSilos(); renderOrders(); }
   else loadFields();
 }));
+document.querySelector('#switchForm').addEventListener('click', () => {
+  document.querySelector('[data-view="silos"]').click();
+});
 document.querySelector('#feedOrderForm').addEventListener('submit', (event) => {
   event.preventDefault();
   const group = siloGroups.find((item) => item.id === document.querySelector('#orderFarm').value);
@@ -447,5 +452,37 @@ document.querySelector('#enableSiloAlerts').addEventListener('click', async () =
   const permission = await Notification.requestPermission();
   document.querySelector('#siloSyncStatus').textContent = permission === 'granted' ? 'Phone alerts enabled while the flock log is open.' : 'Phone alerts were not enabled. Low silo warnings will still show on the dashboard.';
   if (permission === 'granted') updateLowLevelWarnings();
+});
+document.querySelector('#shareMortality').addEventListener('click', async () => {
+  const date = new Date(`${selectedDate}T12:00:00`);
+  const lines = [new Intl.DateTimeFormat(undefined, { weekday: 'long', month: '2-digit', day: '2-digit', year: '2-digit' }).format(date), 'Maverick Trozzi Farm'];
+  ['H1', 'H2', 'H3', 'H4'].forEach((house) => {
+    const values = ['mortality', 'water', 'cull'].map((key) => document.querySelector(`[data-key="${house}-${key}"]`)?.value || '');
+    lines.push(`${house}: ${values[0]}, ${values[1]}, Cull: ${values[2]}`);
+  });
+  lines.push('', 'Rebel Creek');
+  ['H1', 'H2'].forEach((house) => {
+    const values = ['mortality', 'water', 'cull'].map((key) => document.querySelector(`[data-key="rebel-${house}-${key}"]`)?.value || '');
+    lines.push(`${house}: ${values[0]}, ${values[1]}, Cull: ${values[2]}`);
+  });
+  const text = lines.join('\n');
+  if (navigator.share) await navigator.share({ title: 'Mortality Counts', text });
+  else { await navigator.clipboard.writeText(text); window.alert('Mortality counts copied.'); }
+});
+document.querySelector('#emailFeedInventory').addEventListener('click', () => {
+  const date = new Date(`${selectedDate}T12:00:00`);
+  const day = new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(date);
+  const shortDate = new Intl.DateTimeFormat(undefined, { month: '2-digit', day: '2-digit', year: '2-digit' }).format(date);
+  const inventoryLine = (group, house) => ['A', 'B'].map((line) => {
+    const level = currentSiloLevel(siloId(group, house, line));
+    return `${line}:${level === null ? '___' : Math.round(level).toLocaleString()}`;
+  }).join(', ');
+  const lines = [`${day}, ${shortDate}`, '', 'Maverick Trozzi Farm'];
+  ['H1', 'H2', 'H3', 'H4'].forEach((house) => lines.push(`${house}: ${inventoryLine('four', house)}`));
+  lines.push('', 'Rebel Creek');
+  ['H1', 'H2'].forEach((house) => lines.push(`${house}: ${inventoryLine('rebel', house)}`));
+  const subject = encodeURIComponent(`Feed Inventory - ${day}, ${shortDate}`);
+  const body = encodeURIComponent(lines.join('\n'));
+  window.location.href = `mailto:HVDispatch@bachocousa.com?subject=${subject}&body=${body}`;
 });
 updateOrderHouses();
