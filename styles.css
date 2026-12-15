@@ -220,7 +220,9 @@ body { background: #e8e9e9; }
 .date-line { position: absolute; right: 0; gap: 8px; color: #292a28; font: 600 .68rem Georgia,serif; }
 .date-line input { width: 42px; border: 0; color: #292a28; font: 600 .68rem Georgia,serif; }
 .numbers-section { padding: 9px 0 10px; }
-.numbers-section, .notes-section { margin-left: 12%; }
+.numbers-section { margin-left: 20%; }
+.notes-section { margin-left: 18%; }
+.notes-stack { margin-left: 4.5%; }
 .numbers-section h3 { margin: 0 0 7px; color: #282925; font: 700 1rem Georgia,serif; letter-spacing: 0; text-transform: none; }
 .mortality-grid { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,.9fr); gap: 8px; border-bottom: 1px solid #c8c8c4; padding-bottom: 6px; }
 .farm-number-group h4 { margin: 0 0 6px; min-height: 19px; text-align: center; color: #292a27; font: 700 .76rem Georgia,serif; }
