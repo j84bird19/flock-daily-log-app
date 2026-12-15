@@ -75,8 +75,7 @@ textarea { display: block; width: 100%; resize: vertical; min-height: 52px; padd
 .view-switch { display: flex; gap: 8px; padding: 18px 0 0; }
 .view-tab { min-height: 40px; padding: 0 18px; border: 1px solid #d2cec4; border-radius: 8px 8px 0 0; background: #e3e0d8; color: #67655e; font-size: .84rem; font-weight: 700; }
 .view-tab.active { border-color: #c6c2b8; border-bottom-color: var(--paper); background: var(--paper); color: #3f5f82; }
-.workspace { padding-top: 24px; }
-.workspace[hidden], .silo-view[hidden] { display: none; }
+.workspace { padding-top: 14px; }
 .silo-view { padding: 18px 0 32px; }
 .silo-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 4px 0 20px; }
 .silo-page-head h2 { margin: 5px 0 6px; font: 600 clamp(1.5rem, 3vw, 2rem) Georgia, serif; }
@@ -200,4 +199,87 @@ textarea { display: block; width: 100%; resize: vertical; min-height: 52px; padd
   .silo-illustration { height: 148px; }
   .feed-order-form { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .feed-order-form button { grid-column: span 2; }
+}
+
+/* Daily sheet restored to the notebook layout from the farm's reference image. */
+body { background: #e8e9e9; }
+.app-shell { max-width: none; min-height: 100vh; padding: 0 0 62px; }
+.topbar, .view-switch { display: none; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 54px; gap: 0; align-items: stretch; padding: 0; }
+.day-area { min-width: 0; padding: 0 0 0 4px; }
+.paper.daily-paper { min-height: calc(100vh - 70px); margin: 0; padding: 16px 14px 28px 28px; border: 3px solid #454744; outline: 3px solid #8298b1; outline-offset: 3px; box-shadow: none; background-color: #fff; }
+.paper.daily-paper::before { left: 92px; background: #c99595; }
+.paper.daily-paper::after { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(158,169,175,.19) 32px); }
+.day-tabs { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 3px; margin: -1px -10px 14px -24px; border: 0; }
+.day-tab { min-width: 0; min-height: 54px; padding: 5px 1px; border: 2px solid #555753; border-radius: 5px 5px 0 0; background: #e7e8e5; color: #292a28; font: 700 .72rem Georgia,serif; }
+.day-tab.active { background: #fff; color: #242522; border-color: #444744; }
+.day-tab strong { display: block; }
+.day-tab .day-short { margin-top: 1px; color: #454641; font: 500 .62rem Georgia,serif; }
+.paper-header { justify-content: center; position: relative; padding: 0 0 9px; border-bottom: 1px solid #666; }
+.paper-header h2 { font: 700 1.22rem Georgia,serif; color: #252522; }
+.date-line { position: absolute; right: 0; gap: 8px; color: #292a28; font: 600 .68rem Georgia,serif; }
+.date-line input { width: 42px; border: 0; color: #292a28; font: 600 .68rem Georgia,serif; }
+.numbers-section { padding: 9px 0 10px; }
+.numbers-section h3 { margin: 0 0 7px; color: #282925; font: 700 1rem Georgia,serif; letter-spacing: 0; text-transform: none; }
+.mortality-grid { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,.9fr); gap: 8px; border-bottom: 1px solid #c8c8c4; padding-bottom: 6px; }
+.farm-number-group h4 { margin: 0 0 6px; min-height: 19px; text-align: center; color: #292a27; font: 700 .76rem Georgia,serif; }
+.house-rows { display: flex; flex-direction: column; }
+.house-row { display: grid; grid-template-columns: 24px minmax(0,1fr) minmax(0,1fr) 23px minmax(0,1fr); gap: 2px; min-height: 38px; padding: 2px 0; border: 0; align-items: center; }
+.house-name { color: #242522; font: 700 .78rem Georgia,serif; }
+.cull-label { color: #242522; font: 500 .62rem Georgia,serif; }
+.number-input { width: 100%; height: 33px; padding: 0; border: 2px solid #555753; border-radius: 0; background: rgba(255,255,255,.84); font-size: .75rem; }
+.rebel-number-group .house-row { grid-template-columns: 22px minmax(0,1fr) minmax(0,1fr) 23px minmax(0,1fr); }
+.rebel-number-group .house-row + .house-row { margin-top: 31px; }
+.notes-section { padding-top: 9px; }
+.notes-section h3 { margin-bottom: 9px; color: #292a27; font: 700 1.08rem Georgia,serif; letter-spacing: 0; }
+.notes-with-farm-label { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 5px; align-items: stretch; }
+.vertical-farm-label { display: flex; justify-content: center; align-items: center; writing-mode: vertical-rl; transform: rotate(180deg); color: #292a27; font: 700 .76rem Georgia,serif; }
+.notes-stack { min-width: 0; }
+.house-note, .other-note { display: block; position: relative; margin: 0 0 3px; border: 2px solid #555753; background: rgba(255,255,255,.82); }
+.house-note { height: 74px; }
+.house-note > span, .other-note > span { position: absolute; top: 1px; left: 3px; z-index: 1; color: #252522; font: 700 .68rem Georgia,serif; }
+.house-note textarea, .other-note textarea { width: 100%; height: 100%; min-height: 0; padding: 17px 4px 3px; border: 0; border-radius: 0; background: transparent; font: 500 .68rem/1.35 Georgia,serif; resize: none; }
+.notes-with-farm-label + .notes-with-farm-label { margin-top: 5px; }
+.other-note { height: 220px; margin: 4px 0 0; }
+.other-note textarea { padding-top: 18px; }
+.week-rail { position: relative; top: auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; padding: 64px 8px 50px 2px; }
+.week-tabs { display: flex; flex-direction: column; gap: 78px; }
+.week-tab { min-height: 92px; width: 100%; padding: 3px 1px; border: 2px solid #555753; border-left: 0; border-radius: 0 5px 5px 0; background: #e7e8e5; color: #31322f; writing-mode: vertical-rl; text-orientation: mixed; font: 700 .68rem Georgia,serif; }
+.week-tab.active { background: #fff; color: #262724; border-color: #555753; box-shadow: none; }
+.spare-tabs, .add-week { display: none; }
+.action-bar { position: fixed; z-index: 10; right: 0; bottom: 0; left: 0; display: flex; align-items: center; gap: 5px; min-height: 52px; padding: 5px 8px; border-top: 1px solid #c5c6c4; background: #f3f3f1; }
+.footer-button { min-height: 38px; padding: 0 8px; border: 2px solid #555753; border-radius: 4px; background: #fff; color: #292a27; white-space: nowrap; font: 700 .68rem Georgia,serif; }
+.save-status { flex: 1; min-width: 0; padding: 0 2px; text-align: center; white-space: nowrap; font: 500 .6rem Arial,sans-serif; }
+.silo-view { padding: 14px; }
+.silo-view:not([hidden]) { display: block; }
+.workspace[hidden] { display: none; }
+@media (max-width: 500px) {
+  .workspace { grid-template-columns: minmax(0,1fr) 43px; }
+  .paper.daily-paper { padding-right: 8px; padding-left: 20px; }
+  .paper.daily-paper::before { left: 68px; }
+  .day-tabs { margin-left: -16px; margin-right: -4px; gap: 2px; }
+  .day-tab { min-height: 51px; font-size: .61rem; }
+  .day-tab .day-short { font-size: .55rem; }
+  .paper-header h2 { font-size: 1rem; }
+  .date-line { right: -2px; font-size: .58rem; }
+  .date-line input { width: 34px; font-size: .58rem; }
+  .numbers-section h3 { font-size: .83rem; }
+  .mortality-grid { grid-template-columns: minmax(0,1.18fr) minmax(0,.92fr); gap: 4px; }
+  .farm-number-group h4 { font-size: .61rem; }
+  .house-row, .rebel-number-group .house-row { grid-template-columns: 19px minmax(0,1fr) minmax(0,1fr) 20px minmax(0,1fr); gap: 1px; min-height: 33px; }
+  .rebel-number-group .house-row + .house-row { margin-top: 26px; }
+  .house-name { font-size: .66rem; }
+  .cull-label { font-size: .53rem; }
+  .number-input { height: 30px; font-size: .65rem; }
+  .notes-section h3 { font-size: .95rem; }
+  .notes-with-farm-label { grid-template-columns: 27px minmax(0,1fr); gap: 3px; }
+  .vertical-farm-label { font-size: .66rem; }
+  .house-note { height: 76px; }
+  .other-note { height: 230px; }
+  .week-rail { padding: 64px 5px 50px 1px; }
+  .week-tabs { gap: 78px; }
+  .week-tab { min-height: 92px; font-size: .6rem; }
+  .action-bar { gap: 3px; padding: 5px 5px; }
+  .footer-button { min-height: 34px; padding: 0 5px; font-size: .55rem; border-width: 1px; }
+  .save-status { font-size: .52rem; }
 }
