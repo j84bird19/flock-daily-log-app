@@ -305,6 +305,10 @@ body { background: #e8e9e9; }
 .diagram-rebel-row { display: grid; grid-template-columns: 43% 45%; justify-content: space-between; align-items: stretch; margin-top: 22px; }
 .diagram-rebel-houses { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; align-items: end; }
 .diagram-blank-box { min-height: 148px; border: 2px solid #555753; background: rgba(255,255,255,.72); }
+.diagram-pending-list { display: flex; flex-direction: column; gap: 4px; max-height: 100%; padding: 4px; overflow-y: auto; }
+.diagram-pending-order { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: #292a27; font: 600 .58rem/1.2 Georgia,serif; }
+.diagram-pending-order > span { min-width: 0; flex: 1; }
+.diagram-pending-order button { flex: none; min-height: 25px; padding: 0 5px; border: 1px solid #555753; border-radius: 3px; background: #fff; color: #292a27; font: 700 .55rem Georgia,serif; }
 @media (max-width: 500px) {
   .silo-diagrams { margin-top: 24px; }
   .diagram-fourbarn, .diagram-rebel-houses { gap: 4px; }
@@ -317,4 +321,7 @@ body { background: #e8e9e9; }
   .diagram-silo .silo-ring { height: 9px; }
   .diagram-silo .silo-cone { height: 17px; }
   .diagram-blank-box { min-height: 130px; }
+  .diagram-pending-list { gap: 3px; padding: 3px; }
+  .diagram-pending-order { gap: 3px; font-size: .48rem; }
+  .diagram-pending-order button { min-height: 22px; padding: 0 3px; font-size: .48rem; }
 }

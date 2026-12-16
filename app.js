@@ -124,6 +124,7 @@ function setSelectedDate(date) {
   selectedDate = dateToISO(date);
   localStorage.setItem('daily-log-last-date', selectedDate);
   refreshDateUI();
+  syncFeedOrdersFromNotes();
 }
 datePicker.addEventListener('change', () => { if (datePicker.value) setSelectedDate(new Date(datePicker.value + 'T12:00:00')); });
 document.querySelector('#previousDay').addEventListener('click', () => {
@@ -255,6 +256,7 @@ function recordSiloLevel(id, pounds, date = isoToday(), writeDailyLog = true) {
   saveSiloState();
   updateSiloCard(id);
   updateDiagramSilo(id);
+  renderPendingPageOrders();
   updateLowLevelWarnings();
 }
 function formatLevel(value) {
@@ -410,9 +412,91 @@ function updateLowLevelWarnings() {
     saveSiloState();
   })));
 }
+function parseFeedOrdersFromNotes(text) {
+  let groupId = null;
+  const parsed = new Map();
+  text.split(/\r?\n/).forEach((rawLine) => {
+    const line = rawLine.trim();
+    if (/^(?:Maverik|Maverick)\s+Trozzi\s+Farm$|^The\s+4-Barn$/i.test(line)) { groupId = 'four'; return; }
+    if (/^Rebel\s+Creek$/i.test(line)) { groupId = 'rebel'; return; }
+    const match = line.match(/^(H[1-4])\s*:\s*A\s*:\s*([\d,]+)\s*,\s*B\s*:\s*([\d,]+)\s*$/i);
+    if (!groupId || !match) return;
+    const house = match[1].toUpperCase();
+    const group = siloGroups.find((item) => item.id === groupId);
+    if (!group.houses.includes(house)) return;
+    const targets = { A: Number(match[2].replace(/,/g, '')), B: Number(match[3].replace(/,/g, '')) };
+    if (Object.values(targets).some((value) => !Number.isFinite(value) || value < 0 || value > siloCapacity)) return;
+    parsed.set(`${groupId}:${house}`, { groupId, house, targets, farmLabel: group.label === 'The 4-Barn' ? 'Maverick Trozzi Farm' : group.label });
+  });
+  return [...parsed.values()];
+}
+function noteOrderSourceKey(order) {
+  return `notes:${selectedDate}:${order.groupId}:${order.house}:${order.targets.A}:${order.targets.B}`;
+}
+function syncFeedOrdersFromNotes() {
+  const noteField = document.querySelector('[data-key="notes-other"]');
+  if (!noteField) return;
+  const parsed = parseFeedOrdersFromNotes(noteField.value);
+  const completed = new Set(siloState.completedNoteOrders || []);
+  const activeKeys = new Set(parsed.map((order) => noteOrderSourceKey(order)));
+  siloState.orders = siloState.orders.filter((order) => !(order.source === 'notes' && order.sourceDate === selectedDate && order.status === 'pending' && !activeKeys.has(order.sourceKey)));
+  parsed.forEach((order) => {
+    const sourceKey = noteOrderSourceKey(order);
+    if (completed.has(sourceKey)) return;
+    const existing = siloState.orders.find((item) => item.sourceKey === sourceKey && item.status === 'pending');
+    if (existing) return;
+    siloState.orders.push({
+      id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      ...order, source: 'notes', sourceDate: selectedDate, sourceKey,
+      status: 'pending', createdAt: new Date().toISOString()
+    });
+  });
+  saveSiloState();
+  renderPendingPageOrders();
+  renderOrders();
+}
+function renderPendingPageOrders() {
+  const host = document.querySelector('#pagePendingOrders');
+  if (!host || typeof siloState === 'undefined') return;
+  const pending = [...siloState.orders].filter((order) => order.status === 'pending').sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  host.innerHTML = pending.map((order) => {
+    const details = order.source === 'notes'
+      ? ['A', 'B'].map((line) => {
+        const current = currentSiloLevel(siloId(order.groupId, order.house, line)) ?? 0;
+        return `${line}: ${Math.max(0, order.targets[line] - current).toLocaleString()} lb`;
+      }).join(', ')
+      : `Silo ${order.line}: ${Number(order.amount).toLocaleString()} lb`;
+    const farmLabel = order.groupId === 'four' ? 'The 4-Barn' : order.farmLabel;
+    return `<div class="diagram-pending-order"><span>${farmLabel} · ${order.house}: ${details}</span><button type="button" data-page-delivered="${order.id}">Delivered</button></div>`;
+  }).join('');
+  host.querySelectorAll('[data-page-delivered]').forEach((button) => button.addEventListener('click', () => {
+    const order = siloState.orders.find((item) => item.id === button.dataset.pageDelivered);
+    if (!order) return;
+    if (order.source === 'notes') deliverNoteFeedOrder(order);
+    else receiveFeedOrder(order.id);
+  }));
+}
+function deliverNoteFeedOrder(order) {
+  if (!order || order.status !== 'pending') return;
+  for (const line of ['A', 'B']) {
+    const id = siloId(order.groupId, order.house, line);
+    const current = currentSiloLevel(id) ?? 0;
+    const deliveredLevel = Math.max(current, order.targets[line]);
+    if (deliveredLevel > siloCapacity) {
+      window.alert(`${order.house} silo ${line} would exceed the 35,000 lb capacity.`);
+      return;
+    }
+    recordSiloLevel(id, deliveredLevel);
+  }
+  siloState.completedNoteOrders = [...new Set([...(siloState.completedNoteOrders || []), order.sourceKey])];
+  siloState.orders = siloState.orders.filter((item) => item.id !== order.id);
+  saveSiloState();
+  renderPendingPageOrders();
+  renderOrders();
+}
 function renderOrders() {
   const host = document.querySelector('#feedOrderList');
-  const orders = [...siloState.orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const orders = siloState.orders.filter((order) => order.source !== 'notes').sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   if (!orders.length) { host.innerHTML = '<div class="empty-orders">No feed orders entered.</div>'; return; }
   host.innerHTML = orders.map((order) => `<article class="order-row${order.status === 'received' ? ' received' : ''}" data-order-row="${order.id}">
     <div><span class="order-title">${order.farmLabel} · ${order.house} · Silo ${order.line}</span><span class="order-detail">${Number(order.amount).toLocaleString()} lb${order.eta ? ` · Expected ${new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(order.eta))}` : ''}</span></div>
@@ -465,8 +549,9 @@ document.querySelector('#feedOrderForm').addEventListener('submit', (event) => {
     amount, eta: document.querySelector('#orderEta').value || '',
     status: 'pending', createdAt: new Date().toISOString()
   });
-  saveSiloState(); event.target.reset(); updateOrderHouses(); renderOrders();
+  saveSiloState(); event.target.reset(); updateOrderHouses(); renderOrders(); renderPendingPageOrders();
 });
+document.querySelector('[data-key="notes-other"]').addEventListener('change', syncFeedOrdersFromNotes);
 document.querySelector('#orderFarm').addEventListener('change', updateOrderHouses);
 document.querySelector('#lowLevelThreshold').addEventListener('change', (event) => {
   siloState.threshold = Number(event.target.value) || 7000; saveSiloState();
@@ -513,3 +598,4 @@ document.querySelector('#emailFeedInventory').addEventListener('click', () => {
 });
 updateOrderHouses();
 renderSiloDiagrams();
+syncFeedOrdersFromNotes();

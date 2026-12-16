@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f1e9">
   <title>House Info & Notes</title>
-  <link rel="stylesheet" href="styles.css?v=silo-diagram-one">
+  <link rel="stylesheet" href="styles.css?v=pending-orders-one">
 </head>
 <body>
   <main class="app-shell">
@@ -52,7 +52,9 @@
             <div class="diagram-fourbarn" id="fourBarnDiagram"></div>
             <div class="diagram-rebel-row">
               <div class="diagram-rebel-houses" id="rebelDiagram"></div>
-              <div class="diagram-blank-box" aria-hidden="true"></div>
+              <div class="diagram-blank-box" aria-label="Pending feed orders">
+                <div class="diagram-pending-list" id="pagePendingOrders" aria-live="polite"></div>
+              </div>
             </div>
           </section>
         </article>
@@ -113,6 +115,6 @@
       <p class="silo-sync-note" id="siloSyncStatus">Silo readings and orders are saved with this flock log on this device.</p>
     </section>
   </main>
-  <script src="app.js?v=silo-diagram-one"></script>
+  <script src="app.js?v=pending-orders-one"></script>
 </body>
 </html>
