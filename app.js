@@ -254,6 +254,7 @@ function recordSiloLevel(id, pounds, date = isoToday(), writeDailyLog = true) {
   if (writeDailyLog && oldKey && date === isoToday()) localStorage.setItem(dataKey(date, oldKey), String(value));
   saveSiloState();
   updateSiloCard(id);
+  updateDiagramSilo(id);
   updateLowLevelWarnings();
 }
 function formatLevel(value) {
@@ -338,6 +339,34 @@ function renderSilos() {
     });
   });
   updateLowLevelWarnings();
+}
+function renderDiagramSilo(group, house, line) {
+  const id = siloId(group.id, house, line);
+  const sections = [...siloSections].reverse().map((section) => section.key === 'cone'
+    ? `<div class="silo-cone silo-section" data-section="${section.key}"></div>`
+    : section.key === 'cap'
+      ? `<div class="silo-cap silo-section" data-section="${section.key}"></div>`
+      : `<div class="silo-ring silo-section" data-section="${section.key}"></div>`).join('');
+  return `<div class="diagram-unit"><span class="diagram-line">${line}</span><div class="diagram-silo" data-diagram-silo="${id}" role="img" aria-label="${group.label} ${house} silo ${line}"><div class="silo-illustration"><div class="silo-roof"></div>${sections}<div class="silo-legs"></div></div></div></div>`;
+}
+function renderDiagramHouse(group, house) {
+  return `<div class="diagram-house"><div class="diagram-house-name">${house}</div><div class="diagram-pair">${['A', 'B'].map((line) => renderDiagramSilo(group, house, line)).join('')}</div></div>`;
+}
+function renderSiloDiagrams() {
+  const fourBarn = siloGroups.find((group) => group.id === 'four');
+  const rebel = siloGroups.find((group) => group.id === 'rebel');
+  document.querySelector('#fourBarnDiagram').innerHTML = fourBarn.houses.map((house) => renderDiagramHouse(fourBarn, house)).join('');
+  document.querySelector('#rebelDiagram').innerHTML = rebel.houses.map((house) => renderDiagramHouse(rebel, house)).join('');
+  document.querySelectorAll('[data-diagram-silo]').forEach((silo) => updateDiagramSilo(silo.dataset.diagramSilo));
+}
+function updateDiagramSilo(id) {
+  const silo = document.querySelector(`[data-diagram-silo="${id}"]`);
+  if (!silo) return;
+  const level = currentSiloLevel(id);
+  siloSections.forEach((section, index) => {
+    const filled = level === null ? 0 : Math.max(0, Math.min(100, (level - index * siloSectionSize) / siloSectionSize * 100));
+    silo.querySelector(`[data-section="${section.key}"]`).style.setProperty('--fill', `${filled}%`);
+  });
 }
 function updateSiloCard(id) {
   const card = document.querySelector(`[data-silo-card="${id}"]`);
@@ -483,3 +512,4 @@ document.querySelector('#emailFeedInventory').addEventListener('click', () => {
   window.location.href = `mailto:HVDispatch@bachocousa.com?subject=${subject}&body=${body}`;
 });
 updateOrderHouses();
+renderSiloDiagrams();

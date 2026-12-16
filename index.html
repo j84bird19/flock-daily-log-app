@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f1e9">
   <title>House Info & Notes</title>
-  <link rel="stylesheet" href="styles.css?v=restore-notebook-layout-margin-3">
+  <link rel="stylesheet" href="styles.css?v=silo-diagram-one">
 </head>
 <body>
   <main class="app-shell">
@@ -47,6 +47,13 @@
               <label class="house-note"><span>H2</span><textarea data-key="notes-rebel-H2" aria-label="Rebel Creek H2 notes"></textarea></label>
             </div></div>
             <label class="other-note"><span>Other</span><textarea data-key="notes-other" aria-label="Other notes"></textarea></label>
+          </section>
+          <section class="silo-diagrams" aria-label="Silo levels by house">
+            <div class="diagram-fourbarn" id="fourBarnDiagram"></div>
+            <div class="diagram-rebel-row">
+              <div class="diagram-rebel-houses" id="rebelDiagram"></div>
+              <div class="diagram-blank-box" aria-hidden="true"></div>
+            </div>
           </section>
         </article>
       </section>
@@ -106,6 +113,6 @@
       <p class="silo-sync-note" id="siloSyncStatus">Silo readings and orders are saved with this flock log on this device.</p>
     </section>
   </main>
-  <script src="app.js?v=restore-notebook-layout-3"></script>
+  <script src="app.js?v=silo-diagram-one"></script>
 </body>
 </html>
