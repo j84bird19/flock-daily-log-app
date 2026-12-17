@@ -528,14 +528,21 @@ function receiveFeedOrder(orderId) {
   recordSiloLevel(id, total);
   saveSiloState(); renderOrders(); updateLowLevelWarnings();
 }
-document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => {
-  const isSiloView = document.querySelector('#siloView').hidden;
-  button.classList.toggle('active', isSiloView);
-  document.querySelector('#dailyView').hidden = isSiloView;
-  document.querySelector('#siloView').hidden = !isSiloView;
-  if (isSiloView) { renderSilos(); renderOrders(); }
-  else loadFields();
-}));
+const dailyView = document.querySelector('#dailyView');
+const siloView = document.querySelector('#siloView');
+function showAppView(view) {
+  dailyView.hidden = view !== 'daily';
+  siloView.hidden = view === 'daily';
+  siloView.classList.toggle('orders-mode', view === 'orders');
+  if (view === 'daily') { loadFields(); syncFeedOrdersFromNotes(); }
+  if (view === 'orders') { renderOrders(); renderPendingPageOrders(); }
+  if (view === 'silos') { renderSilos(); renderOrders(); }
+}
+document.querySelector('#switchForm').addEventListener('click', () => {
+  const showingOrders = !siloView.hidden && siloView.classList.contains('orders-mode');
+  showAppView(showingOrders ? 'daily' : 'orders');
+});
+document.querySelector('#siloInfoButton').addEventListener('click', () => showAppView('silos'));
 document.querySelector('#feedOrderForm').addEventListener('submit', (event) => {
   event.preventDefault();
   const group = siloGroups.find((item) => item.id === document.querySelector('#orderFarm').value);

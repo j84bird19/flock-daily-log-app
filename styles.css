@@ -325,3 +325,7 @@ body { background: #e8e9e9; }
   .diagram-pending-order { gap: 3px; font-size: .48rem; }
   .diagram-pending-order button { min-height: 22px; padding: 0 3px; font-size: .48rem; }
 }
+
+.silo-view.orders-mode .silo-page-head,
+.silo-view.orders-mode .silo-farm-group { display: none; }
+.silo-view.orders-mode .delivery-panel { margin-top: 0; }
