@@ -8,6 +8,14 @@ let selectedDate = dateToISO(today);
 let weekCount = Number(localStorage.getItem('daily-log-week-count')) || baseWeeks;
 let selectedWeek = 1;
 let selectedDay = mondayIndex(today);
+let feedFormOverride = null;
+function defaultFeedForm(day) { return day === 1 || day === 3; }
+function refreshFeedForm() {
+  const expanded = feedFormOverride ?? defaultFeedForm(selectedDay);
+  document.querySelector('#dailyView').classList.toggle('feed-form', expanded);
+  document.querySelector('#switchForm').setAttribute('aria-pressed', String(expanded));
+  document.querySelectorAll('.daily-feed-fields').forEach((fields) => { fields.hidden = !expanded; });
+}
 
 function dateToISO(date) {
   const d = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
@@ -94,7 +102,8 @@ function renderRows() {
         <input class="number-input" type="number" min="0" inputmode="numeric" aria-label="${key} first count" data-key="${key}-mortality">
         <input class="number-input" type="number" min="0" inputmode="numeric" aria-label="${key} second count" data-key="${key}-water">
         <span class="cull-label">Cull</span>
-        <input class="number-input" type="number" min="0" inputmode="numeric" aria-label="${key} cull count" data-key="${key}-cull">`;
+        <input class="number-input" type="number" min="0" inputmode="numeric" aria-label="${key} cull count" data-key="${key}-cull">
+        <div class="daily-feed-fields" hidden>${['a', 'b'].map((line) => `<label class="daily-feed-box"><span>${line.toUpperCase()}</span><input class="number-input" type="number" min="0" max="35000" step="1" inputmode="numeric" aria-label="${prefix ? 'Rebel Creek' : 'The 4-Barn'} ${house} Silo ${line.toUpperCase()} pounds" data-key="${key}-silo-${line}"></label>`).join('')}</div>`;
       host.append(row);
     });
   };
@@ -119,9 +128,12 @@ function refreshDateUI() {
   renderWeekTabs();
   renderDays();
   loadFields();
+  refreshFeedForm();
 }
 function setSelectedDate(date) {
-  selectedDate = dateToISO(date);
+  const nextDate = dateToISO(date);
+  if (nextDate !== selectedDate) feedFormOverride = null;
+  selectedDate = nextDate;
   localStorage.setItem('daily-log-last-date', selectedDate);
   refreshDateUI();
   syncFeedOrdersFromNotes();
@@ -140,7 +152,7 @@ document.querySelector('#addWeek').addEventListener('click', () => {
 });
 document.addEventListener('input', (event) => {
   const field = event.target.closest('[data-key]');
-  if (!field) return;
+  if (!field || (field.closest('.daily-feed-fields') && field.value !== '' && !field.validity.valid)) return;
   localStorage.setItem(dataKey(selectedDate, field.dataset.key), field.value);
   const status = document.querySelector('#saveStatus');
   status.textContent = 'Saved just now';
@@ -150,10 +162,10 @@ document.addEventListener('input', (event) => {
 renderRows();
 selectedDate = dateToISO(today);
 refreshDateUI();
-document.querySelectorAll('#fourBarnRows [data-key]').forEach((field) => field.addEventListener('change', () => {
-  const legacySilo = field.dataset.key.match(/^(H[1-4])-silo-([ab])$/);
-  if (!legacySilo || selectedDate !== dateToISO(new Date()) || field.value === '') return;
-  const id = `four-${legacySilo[1]}-${legacySilo[2].toUpperCase()}`;
+document.querySelectorAll('.daily-feed-fields [data-key]').forEach((field) => field.addEventListener('change', () => {
+  const legacySilo = field.dataset.key.match(/^(?:(rebel)-)?(H[1-4])-silo-([ab])$/);
+  if (!legacySilo || selectedDate !== dateToISO(new Date()) || field.value === '' || !field.validity.valid) return;
+  const id = `${legacySilo[1] || 'four'}-${legacySilo[2]}-${legacySilo[3].toUpperCase()}`;
   recordSiloLevel(id, Number(field.value), selectedDate, false);
 }));
 
@@ -185,7 +197,8 @@ function legacySiloKey(id) {
 }
 function isoToday() { return dateToISO(new Date()); }
 function legacySiloHistory(id) {
-  const legacy = legacySiloKey(id);
+  const rebel = id.match(/^rebel-(H[12])-([AB])$/);
+  const legacy = legacySiloKey(id) || (rebel ? `rebel-${rebel[1]}-silo-${rebel[2].toLowerCase()}` : null);
   if (!legacy) return [];
   const readings = [];
   for (let i = 0; i < localStorage.length; i++) {
@@ -539,8 +552,9 @@ function showAppView(view) {
   if (view === 'silos') { renderSilos(); renderOrders(); }
 }
 document.querySelector('#switchForm').addEventListener('click', () => {
-  const showingOrders = !siloView.hidden && siloView.classList.contains('orders-mode');
-  showAppView(showingOrders ? 'daily' : 'orders');
+  if (dailyView.hidden) { showAppView('daily'); refreshFeedForm(); return; }
+  feedFormOverride = !(feedFormOverride ?? defaultFeedForm(selectedDay));
+  refreshFeedForm();
 });
 document.querySelector('#siloInfoButton').addEventListener('click', () => showAppView('silos'));
 document.querySelector('#feedOrderForm').addEventListener('submit', (event) => {
