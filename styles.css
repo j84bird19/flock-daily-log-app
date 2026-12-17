@@ -329,3 +329,20 @@ body { background: #e8e9e9; }
 .silo-view.orders-mode .silo-page-head,
 .silo-view.orders-mode .silo-farm-group { display: none; }
 .silo-view.orders-mode .delivery-panel { margin-top: 0; }
+
+/* The feed-day variant adds fields inside the existing count rows. */
+.daily-feed-fields[hidden] { display: none; }
+.feed-form #fourBarnRows .house-row { grid-template-columns: 24px repeat(2,minmax(0,1fr)) 23px minmax(0,1fr) minmax(0,2fr); }
+.daily-feed-fields { min-width: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px; }
+.daily-feed-box { display: block; min-width: 0; position: relative; }
+.daily-feed-box span { position:absolute; top:3px; left:3px; color:#41638b; font:700 .55rem Georgia,serif; pointer-events:none; }
+.daily-feed-box .number-input { padding-top:7px; appearance:textfield; }
+.daily-feed-box input::-webkit-inner-spin-button, .daily-feed-box input::-webkit-outer-spin-button { appearance:none; margin:0; }
+.feed-form #rebelRows .daily-feed-fields { grid-column:2 / 4; }
+.feed-form #rebelRows .house-row + .house-row { margin-top: 4px; }
+@media (max-width: 600px) {
+  .feed-form #fourBarnRows .house-row { grid-template-columns: 16px repeat(2,minmax(0,1fr)) 17px minmax(0,1fr) minmax(0,2fr); }
+  .feed-form #fourBarnRows .house-row { gap: 1px; }
+  .feed-form #fourBarnRows .number-input { font-size: .54rem; }
+  .daily-feed-fields { gap: 1px; }
+}
