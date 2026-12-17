@@ -538,7 +538,10 @@ function showAppView(view) {
   if (view === 'orders') { renderOrders(); renderPendingPageOrders(); }
   if (view === 'silos') { renderSilos(); renderOrders(); }
 }
-document.querySelector('#switchForm').addEventListener('click', () => showAppView('daily'));
+document.querySelector('#switchForm').addEventListener('click', () => {
+  const showingOrders = !siloView.hidden && siloView.classList.contains('orders-mode');
+  showAppView(showingOrders ? 'daily' : 'orders');
+});
 document.querySelector('#siloInfoButton').addEventListener('click', () => showAppView('silos'));
 document.querySelector('#feedOrderForm').addEventListener('submit', (event) => {
   event.preventDefault();
