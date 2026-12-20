@@ -346,3 +346,140 @@ body { background: #e8e9e9; }
   .feed-form #fourBarnRows .number-input { font-size: .54rem; }
   .daily-feed-fields { gap: 1px; }
 }
+
+
+/* Focused silo view only: large reading card plus a no-scroll picker for the other silos. */
+.silo-view.single-silo-mode:not([hidden]) {
+  position: fixed;
+  z-index: 9;
+  inset: 0 0 52px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 5px;
+  overflow: hidden;
+  padding: 7px 9px 4px;
+  background: #fff;
+}
+.silo-view.single-silo-mode .silo-page-head {
+  min-width: 0;
+  align-items: center;
+  flex-direction: row;
+  gap: 6px;
+  padding: 0 2px;
+}
+.silo-view.single-silo-mode .silo-page-head h2 { margin: 0 0 2px; font-size: 1.05rem; }
+.silo-view.single-silo-mode .silo-page-head p { font-size: .55rem; line-height: 1.15; }
+.silo-view.single-silo-mode .silo-alert-settings { gap: 3px; font-size: .5rem; }
+.silo-view.single-silo-mode .silo-alert-settings select,
+.silo-view.single-silo-mode .silo-alert-settings .secondary-button { min-height: 25px; padding: 0 4px; font-size: .5rem; }
+.silo-view.single-silo-mode .silo-farm-group[hidden],
+.silo-view.single-silo-mode .house-silo-card[hidden],
+.silo-view.single-silo-mode [data-silo-card][hidden] { display: none !important; }
+.silo-view.single-silo-mode .silo-farm-group {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  padding: 5px 7px;
+}
+.silo-view.single-silo-mode .farm-heading { flex: 0 0 auto; padding: 0 2px 4px; }
+.silo-view.single-silo-mode .farm-heading h3 { font-size: .92rem; }
+.silo-view.single-silo-mode .house-silo-grid { display: block; min-height: 0; flex: 1; padding-top: 4px; }
+.silo-view.single-silo-mode .house-silo-card {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  padding: 4px 7px;
+}
+.silo-view.single-silo-mode .house-silo-title { flex: 0 0 auto; margin: 0 0 2px; }
+.silo-view.single-silo-mode .house-silo-title h4 { font-size: .82rem; }
+.silo-view.single-silo-mode .silo-pair { display: block; min-height: 0; flex: 1; }
+.silo-view.single-silo-mode .silo-unit {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  padding: 5px 8px;
+}
+.silo-view.single-silo-mode .silo-illustration {
+  height: clamp(108px, 19vh, 165px);
+  flex: 0 0 auto;
+  margin: 2px auto 3px;
+}
+.silo-view.single-silo-mode .silo-roof { width: 76%; height: 14px; }
+.silo-view.single-silo-mode .silo-cap,
+.silo-view.single-silo-mode .silo-ring { width: 82%; }
+.silo-view.single-silo-mode .silo-cone { width: 78%; height: 32px; }
+.silo-view.single-silo-mode .silo-readout { min-height: 22px; font-size: .85rem; }
+.silo-view.single-silo-mode .silo-level-inputs {
+  grid-template-columns: 1.15fr 1fr;
+  gap: 4px;
+  margin-top: 3px;
+}
+.silo-view.single-silo-mode .silo-level-inputs input,
+.silo-view.single-silo-mode .silo-section-entry select { height: 29px; }
+.silo-view.single-silo-mode .silo-section-entry { grid-template-columns: minmax(0,1fr) 42px; gap: 3px; }
+.silo-view.single-silo-mode .silo-estimate { min-height: 21px; margin-top: 3px; font-size: .56rem; line-height: 1.15; }
+.silo-view.single-silo-mode .silo-rate-mode { margin-top: 2px; font-size: .53rem; }
+.silo-view.single-silo-mode .silo-rate-mode select { height: 25px; font-size: .54rem; }
+.silo-view.single-silo-mode .silo-sync-note { display: none; }
+.silo-view.single-silo-mode .delivery-panel { min-width: 0; margin: 0; overflow: hidden; padding: 5px 7px; box-shadow: none; }
+.silo-view.single-silo-mode .delivery-header { align-items: center; gap: 5px; padding-bottom: 3px; }
+.silo-view.single-silo-mode .delivery-header .eyebrow { font-size: .43rem; }
+.silo-view.single-silo-mode .delivery-header h3 { margin: 0; font-size: .69rem; }
+.silo-view.single-silo-mode .delivery-header p { font-size: .46rem; line-height: 1.1; }
+.silo-view.single-silo-mode .feed-order-form { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 3px; padding: 4px 0 2px; }
+.silo-view.single-silo-mode .feed-order-form label { min-width: 0; gap: 2px; font-size: .43rem; }
+.silo-view.single-silo-mode .feed-order-form input,
+.silo-view.single-silo-mode .feed-order-form select { height: 25px; min-height: 25px; padding: 0 2px; font-size: .48rem; }
+.silo-view.single-silo-mode .feed-order-form button { grid-column: auto; min-width: 0; height: 25px; padding: 0 3px; font-size: .48rem; }
+.silo-view.single-silo-mode .feed-order-list { max-height: 25px; overflow: hidden; gap: 2px; font-size: .46rem; }
+.silo-view.single-silo-mode .order-row { gap: 3px; padding: 2px 4px; }
+.focused-silo-choices { display: grid; min-width: 0; gap: 3px; }
+.focus-silo-farm { min-width: 0; }
+.focus-silo-farm-name { display: block; margin-bottom: 1px; color: #77766f; font-size: .43rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+.focus-silo-house-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; }
+.focus-silo-house-grid.rebel { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.focus-silo-house {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-height: 28px;
+  padding: 2px 4px;
+  border: 1px solid #dedbd2;
+  border-radius: 5px;
+  background: #fffefa;
+}
+.focus-silo-house-name { color: #383a37; font: 700 .58rem Georgia,serif; }
+.focus-silo-pair { display: flex; align-items: center; gap: 2px; }
+.focus-silo-choice {
+  display: flex;
+  min-width: 25px;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 1px 2px;
+  border: 1px solid #d8d5cc;
+  border-radius: 3px;
+  background: #fff;
+}
+.focus-silo-choice.selected { border-color: #617e9d; background: #eaf0f5; box-shadow: inset 0 0 0 1px #617e9d; }
+.focus-mini-tank { display: flex; width: 13px; height: 19px; flex-direction: column; align-items: center; justify-content: flex-end; }
+.focus-mini-section { display: block; width: 12px; height: 3px; border: 1px solid #8e9696; background: linear-gradient(to top,var(--section-color) 0 var(--fill),#eeede8 var(--fill) 100%); }
+.focus-mini-section:first-child { width: 9px; height: 3px; border-radius: 4px 4px 0 0; }
+.focus-mini-section:nth-last-child(2) { width: 8px; height: 5px; clip-path: polygon(0 0,100% 0,58% 100%,42% 100%); }
+.focus-mini-legs { width: 12px; height: 3px; border-bottom: 1px solid #555; }
+.focus-silo-line { color: #64635d; font-size: .43rem; font-weight: 700; }
+@media (max-height: 700px) {
+  .silo-view.single-silo-mode:not([hidden]) { gap: 3px; padding: 4px 6px 2px; }
+  .silo-view.single-silo-mode .silo-illustration { height: clamp(82px, 17vh, 120px); }
+  .silo-view.single-silo-mode .silo-cone { height: 25px; }
+  .silo-view.single-silo-mode .delivery-header p { display: none; }
+  .silo-view.single-silo-mode .silo-estimate { min-height: 16px; }
+  .focus-silo-house { min-height: 24px; }
+}

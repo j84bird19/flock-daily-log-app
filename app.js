@@ -559,16 +559,44 @@ function showAppView(view) {
   siloView.classList.toggle('orders-mode', view === 'orders');
   if (view === 'daily') { loadFields(); syncFeedOrdersFromNotes(); }
   if (view === 'orders') { renderOrders(); renderPendingPageOrders(); }
-  if (view === 'silos') { document.querySelectorAll('.silo-farm-group').forEach((group) => { group.hidden = false; }); renderSilos(); renderOrders(); }
+  if (view === 'silos') {
+    siloView.classList.remove('single-silo-mode');
+    document.querySelector('#focusedSiloChoices').replaceChildren();
+    document.querySelectorAll('.silo-farm-group').forEach((group) => { group.hidden = false; });
+    renderSilos(); renderOrders();
+  }
+}
+function renderFocusedMiniSilo(group, house, line, selectedId) {
+  const id = siloId(group.id, house, line);
+  const level = currentSiloLevel(id);
+  const colors = ['#bb403c', '#e69a39', '#d5ce36', '#55a254', '#69b9d5'];
+  const sections = [...siloSections].reverse().map((section) => {
+    const index = siloSections.findIndex((item) => item.key === section.key);
+    const fill = level === null ? 0 : Math.max(0, Math.min(100, (level - index * siloSectionSize) / siloSectionSize * 100));
+    return `<span class="focus-mini-section" style="--fill:${fill}%;--section-color:${colors[index]}"></span>`;
+  }).join('');
+  const selected = id === selectedId;
+  return `<button class="focus-silo-choice${selected ? ' selected' : ''}" type="button" data-focus-silo="${id}" aria-label="${group.label} ${house} silo ${line}" aria-pressed="${selected}">
+    <span class="focus-mini-tank" aria-hidden="true">${sections}<span class="focus-mini-legs"></span></span><span class="focus-silo-line">${line}</span>
+  </button>`;
+}
+function renderFocusedSiloChoices(selectedId) {
+  return siloGroups.map((group) => `<section class="focus-silo-farm">
+    <span class="focus-silo-farm-name">${group.label}</span>
+    <div class="focus-silo-house-grid ${group.id === 'rebel' ? 'rebel' : ''}">
+      ${group.houses.map((house) => `<div class="focus-silo-house"><span class="focus-silo-house-name">${house}</span><div class="focus-silo-pair">${['A', 'B'].map((line) => renderFocusedMiniSilo(group, house, line, selectedId)).join('')}</div></div>`).join('')}
+    </div>
+  </section>`).join('');
 }
 function showSiloInfoFor(id) {
   showAppView('silos');
   const target = [...document.querySelectorAll('[data-silo-card]')].find((card) => card.dataset.siloCard === id);
   if (!target) return;
+  siloView.classList.add('single-silo-mode');
   document.querySelectorAll('.silo-farm-group').forEach((group) => { group.hidden = !group.contains(target); });
   document.querySelectorAll('.house-silo-card').forEach((card) => { card.hidden = !card.contains(target); });
   document.querySelectorAll('[data-silo-card]').forEach((card) => { card.hidden = card !== target; });
-  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  document.querySelector('#focusedSiloChoices').innerHTML = renderFocusedSiloChoices(id);
 }
 document.querySelector('#switchForm').addEventListener('click', () => {
   if (dailyView.hidden) { showAppView('daily'); refreshFeedForm(); return; }
@@ -576,6 +604,10 @@ document.querySelector('#switchForm').addEventListener('click', () => {
   refreshFeedForm();
 });
 document.querySelector('#siloInfoButton').addEventListener('click', () => showAppView('silos'));
+document.querySelector('#focusedSiloChoices').addEventListener('click', (event) => {
+  const choice = event.target.closest('[data-focus-silo]');
+  if (choice) showSiloInfoFor(choice.dataset.focusSilo);
+});
 document.querySelector('#feedOrderForm').addEventListener('submit', (event) => {
   event.preventDefault();
   const group = siloGroups.find((item) => item.id === document.querySelector('#orderFarm').value);
