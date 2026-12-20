@@ -372,7 +372,17 @@ function renderSiloDiagrams() {
   const rebel = siloGroups.find((group) => group.id === 'rebel');
   document.querySelector('#fourBarnDiagram').innerHTML = fourBarn.houses.map((house) => renderDiagramHouse(fourBarn, house)).join('');
   document.querySelector('#rebelDiagram').innerHTML = rebel.houses.map((house) => renderDiagramHouse(rebel, house)).join('');
-  document.querySelectorAll('[data-diagram-silo]').forEach((silo) => updateDiagramSilo(silo.dataset.diagramSilo));
+  document.querySelectorAll('[data-diagram-silo]').forEach((silo) => {
+    updateDiagramSilo(silo.dataset.diagramSilo);
+    silo.setAttribute('role', 'button');
+    silo.setAttribute('tabindex', '0');
+    silo.addEventListener('click', () => showSiloInfoFor(silo.dataset.diagramSilo));
+    silo.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      showSiloInfoFor(silo.dataset.diagramSilo);
+    });
+  });
 }
 function updateDiagramSilo(id) {
   const silo = document.querySelector(`[data-diagram-silo="${id}"]`);
@@ -549,7 +559,16 @@ function showAppView(view) {
   siloView.classList.toggle('orders-mode', view === 'orders');
   if (view === 'daily') { loadFields(); syncFeedOrdersFromNotes(); }
   if (view === 'orders') { renderOrders(); renderPendingPageOrders(); }
-  if (view === 'silos') { renderSilos(); renderOrders(); }
+  if (view === 'silos') { document.querySelectorAll('.silo-farm-group').forEach((group) => { group.hidden = false; }); renderSilos(); renderOrders(); }
+}
+function showSiloInfoFor(id) {
+  showAppView('silos');
+  const target = [...document.querySelectorAll('[data-silo-card]')].find((card) => card.dataset.siloCard === id);
+  if (!target) return;
+  document.querySelectorAll('.silo-farm-group').forEach((group) => { group.hidden = !group.contains(target); });
+  document.querySelectorAll('.house-silo-card').forEach((card) => { card.hidden = !card.contains(target); });
+  document.querySelectorAll('[data-silo-card]').forEach((card) => { card.hidden = card !== target; });
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 document.querySelector('#switchForm').addEventListener('click', () => {
   if (dailyView.hidden) { showAppView('daily'); refreshFeedForm(); return; }
