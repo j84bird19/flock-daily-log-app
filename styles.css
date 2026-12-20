@@ -404,6 +404,7 @@ body { background: #e8e9e9; }
   padding: 5px 8px;
 }
 .silo-view.single-silo-mode .silo-illustration {
+  width: 100%;
   height: clamp(108px, 19vh, 165px);
   flex: 0 0 auto;
   margin: 2px auto 3px;
