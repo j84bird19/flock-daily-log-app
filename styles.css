@@ -409,10 +409,10 @@ body { background: #e8e9e9; }
   flex: 0 0 auto;
   margin: 2px auto 3px;
 }
-.silo-view.single-silo-mode .silo-roof { width: 76%; height: 14px; }
-.silo-view.single-silo-mode .silo-cap,
-.silo-view.single-silo-mode .silo-ring { width: 82%; }
-.silo-view.single-silo-mode .silo-cone { width: 78%; height: 32px; }
+.silo-view.single-silo-mode .silo-roof { width: 76%; height: 20px; }
+.silo-view.single-silo-mode .silo-cap { width: 82%; height: 30px; }
+.silo-view.single-silo-mode .silo-ring { width: 82%; height: 32px; }
+.silo-view.single-silo-mode .silo-cone { width: 78%; height: 50px; }
 .silo-view.single-silo-mode .silo-readout { min-height: 22px; font-size: .85rem; }
 .silo-view.single-silo-mode .silo-level-inputs {
   grid-template-columns: 1.15fr 1fr;
@@ -479,6 +479,9 @@ body { background: #e8e9e9; }
 @media (max-height: 700px) {
   .silo-view.single-silo-mode:not([hidden]) { gap: 3px; padding: 4px 6px 2px; }
   .silo-view.single-silo-mode .silo-illustration { height: clamp(145px, 30vh, 205px); }
+  .silo-view.single-silo-mode .silo-roof { height: 18px; }
+  .silo-view.single-silo-mode .silo-cap { height: 27px; }
+  .silo-view.single-silo-mode .silo-ring { height: 29px; }
   .silo-view.single-silo-mode .silo-cone { height: 40px; }
   .silo-view.single-silo-mode .delivery-header p { display: none; }
   .silo-view.single-silo-mode .silo-estimate { min-height: 16px; }
