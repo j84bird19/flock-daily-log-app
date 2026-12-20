@@ -404,8 +404,8 @@ body { background: #e8e9e9; }
   padding: 5px 8px;
 }
 .silo-view.single-silo-mode .silo-illustration {
-  width: 100%;
-  height: clamp(108px, 19vh, 165px);
+  width: min(64vw, 360px);
+  height: clamp(168px, 32vh, 260px);
   flex: 0 0 auto;
   margin: 2px auto 3px;
 }
@@ -478,8 +478,8 @@ body { background: #e8e9e9; }
 .focus-silo-line { color: #64635d; font-size: .43rem; font-weight: 700; }
 @media (max-height: 700px) {
   .silo-view.single-silo-mode:not([hidden]) { gap: 3px; padding: 4px 6px 2px; }
-  .silo-view.single-silo-mode .silo-illustration { height: clamp(82px, 17vh, 120px); }
-  .silo-view.single-silo-mode .silo-cone { height: 25px; }
+  .silo-view.single-silo-mode .silo-illustration { height: clamp(145px, 30vh, 205px); }
+  .silo-view.single-silo-mode .silo-cone { height: 40px; }
   .silo-view.single-silo-mode .delivery-header p { display: none; }
   .silo-view.single-silo-mode .silo-estimate { min-height: 16px; }
   .focus-silo-house { min-height: 24px; }
