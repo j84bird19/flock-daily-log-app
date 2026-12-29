@@ -293,11 +293,11 @@ function levelEstimate(id, level) {
 
 function siloArtSVG(uid) {
   const bands = [
-    ['cap', 68, '#48b6c2'], ['ring3', 108, '#59ba55'], ['ring2', 148, '#e4d943'],
-    ['ring1', 188, '#ee9c3c'], ['cone', 228, '#c84648']
+    ['cap', 52, 25, '#48b6c2'], ['ring3', 85, 33, '#59ba55'], ['ring2', 118, 33, '#e4d943'],
+    ['ring1', 150, 32, '#ee9c3c'], ['cone', 228, 78, '#c84648']
   ];
-  const fills = bands.map(([key, bottom, color]) =>
-    `<rect data-section="${key}" data-bottom="${bottom}" x="28" y="${bottom}" width="144" height="0" fill="${color}" opacity="0.88"/>`).join('');
+  const fills = bands.map(([key, bottom, h, color]) =>
+    `<rect data-section="${key}" data-bottom="${bottom}" data-h="${h}" x="28" y="${bottom}" width="144" height="0" fill="${color}" opacity="0.88"/>`).join('');
   let ribs = '';
   for (let y = 42; y <= 146; y += 7) ribs += `<line x1="30" y1="${y}" x2="170" y2="${y}" stroke="rgba(70,80,82,.35)" stroke-width="2.4"/><line x1="30" y1="${y + 2.6}" x2="170" y2="${y + 2.6}" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>`;
   return `<svg class="silo-art" viewBox="0 0 200 262" aria-hidden="true" focusable="false">
@@ -329,7 +329,7 @@ function paintSiloArt(root, level) {
     if (!el) return;
     const filled = level === null ? 0 : Math.max(0, Math.min(100, (level - index * siloSectionSize) / siloSectionSize * 100));
     if (el.tagName.toLowerCase() === 'rect') {
-      const bottom = Number(el.dataset.bottom), h = filled / 100 * 40;
+      const bottom = Number(el.dataset.bottom), h = filled / 100 * Number(el.dataset.h || 40);
       el.setAttribute('y', String(bottom - h)); el.setAttribute('height', String(h));
     } else el.style.setProperty('--fill', `${filled}%`);
   });
@@ -341,7 +341,7 @@ function renderSiloCard(group, house, line) {
   return `<article class="silo-unit" data-silo-card="${id}">
     <div class="silo-unit-head"><span>${line}</span><span class="silo-status" data-silo-status="${id}">No reading</span></div>
     <div class="silo-illustration" role="img" aria-label="${group.label} ${house} silo ${line}">
-      <div class="silo-art-wrap">${siloArtSVG(id)}<div class="silo-section-labels" aria-hidden="true"><span style="top:9%">Cap</span><span style="top:27%">3</span><span style="top:43%">2</span><span style="top:59%">1</span><span style="top:79%">Cone</span></div></div></div>
+      <div class="silo-art-wrap">${siloArtSVG(id)}</div></div>
     <div class="silo-readout"><span data-silo-readout="${id}">—</span></div>
     <div class="silo-level-inputs">
       <input type="number" min="0" max="35000" step="1" inputmode="numeric" data-silo-level="${id}" aria-label="${house} silo ${line} level in pounds" placeholder="Pounds">
