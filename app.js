@@ -291,7 +291,9 @@ function levelEstimate(id, level) {
   return `<strong>Switch in about ${timeLabel}</strong><br>${Math.round(rate).toLocaleString()} lb/day · near ${new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric' }).format(emptyAt)}`;
 }
 
+let siloArtCounter = 0;
 function siloArtSVG(uid) {
+  uid = `${uid}-${++siloArtCounter}`;
   const bands = [
     ['cap', 52, 25, '#48b6c2'], ['ring3', 85, 33, '#59ba55'], ['ring2', 118, 33, '#e4d943'],
     ['ring1', 150, 32, '#ee9c3c'], ['cone', 228, 78, '#c84648']
