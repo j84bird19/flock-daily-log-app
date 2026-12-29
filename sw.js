@@ -1,5 +1,5 @@
-const CACHE = 'flock-log-v1.5.2';
-const ASSETS = ['./', './index.html', './styles.css?v=1.5.2', './app.js?v=1.5.2', './manifest.json', './icon.svg'];
+const CACHE = 'flock-log-v1.5.3';
+const ASSETS = ['./', './index.html', './styles.css?v=1.5.3', './app.js?v=1.5.3', './manifest.json', './icon.svg'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

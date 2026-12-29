@@ -311,7 +311,9 @@ function siloArtSVG(uid) {
     <rect x="38" y="196" width="124" height="6" fill="#8b9494"/>
     <g clip-path="url(#clip-${uid})">
       <rect x="28" y="25" width="144" height="205" fill="url(#steel-${uid})"/>
+      <rect x="28" y="27" width="144" height="25" fill="#48b6c2" opacity="0.28"/>
       ${fills}
+      <line x1="30" y1="52" x2="170" y2="52" stroke="#1f7f96" stroke-width="3"/>
       ${ribs}
       <rect x="44" y="27" width="16" height="125" fill="rgba(255,255,255,.35)"/>
       <rect x="146" y="27" width="18" height="125" fill="rgba(60,70,72,.18)"/>
