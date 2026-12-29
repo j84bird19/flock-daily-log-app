@@ -533,3 +533,49 @@ body { background: #e8e9e9; }
   .diagram-silo .silo-illustration { height:auto; }
   .silo-illustration { width:min(42vw,170px); }
 }
+
+/* v1.4.2 focused silo: fill the screen, readable writing */
+.silo-view.single-silo-mode:not([hidden]) { grid-template-rows:auto auto auto auto; overflow-y:auto; gap:8px; padding:10px; }
+.silo-view.single-silo-mode .silo-page-head h2 { font-size:1.65rem; }
+.silo-view.single-silo-mode .silo-page-head p { font-size:.95rem; line-height:1.3; }
+.silo-view.single-silo-mode .silo-alert-settings { font-size:.88rem; }
+.silo-view.single-silo-mode .silo-alert-settings select,
+.silo-view.single-silo-mode .silo-alert-settings .secondary-button { min-height:44px; padding:0 10px; font-size:.95rem; }
+.silo-view.single-silo-mode .silo-farm-group { flex:none; overflow:visible; padding:10px; }
+.silo-view.single-silo-mode .farm-heading h3 { font-size:1.25rem; }
+.silo-view.single-silo-mode .house-silo-grid { flex:none; }
+.silo-view.single-silo-mode .house-silo-card { height:auto; padding:8px 10px; }
+.silo-view.single-silo-mode .house-silo-title h4 { font-size:1.25rem; }
+.silo-view.single-silo-mode .house-silo-title span { font-size:.85rem; }
+.silo-view.single-silo-mode .silo-pair { flex:none; }
+.silo-view.single-silo-mode .silo-unit { height:auto; padding:10px; }
+.silo-view.single-silo-mode .silo-unit-head { font-size:1.15rem; }
+.silo-view.single-silo-mode .silo-unit-head .silo-status { font-size:.88rem; }
+.silo-view.single-silo-mode .silo-illustration { width:min(86vw,430px); max-height:none; margin:4px auto 6px; }
+.silo-view.single-silo-mode .silo-readout { min-height:34px; font-size:1.45rem; }
+.silo-view.single-silo-mode .silo-level-inputs { gap:8px; margin-top:6px; }
+.silo-view.single-silo-mode .silo-level-inputs input,
+.silo-view.single-silo-mode .silo-section-entry select { height:54px; font-size:1.12rem; }
+.silo-view.single-silo-mode .silo-section-entry { grid-template-columns:minmax(0,1fr) 76px; gap:6px; }
+.silo-view.single-silo-mode .silo-estimate { min-height:30px; margin-top:8px; font-size:1rem; line-height:1.35; }
+.silo-view.single-silo-mode .silo-rate-mode { margin-top:6px; font-size:1rem; }
+.silo-view.single-silo-mode .silo-rate-mode select { height:46px; font-size:1rem; }
+.silo-view.single-silo-mode .delivery-panel { padding:10px; }
+.silo-view.single-silo-mode .delivery-header .eyebrow { font-size:.72rem; }
+.silo-view.single-silo-mode .delivery-header h3 { font-size:1.2rem; }
+.silo-view.single-silo-mode .delivery-header p { font-size:.88rem; }
+.silo-view.single-silo-mode .feed-order-form { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.silo-view.single-silo-mode .feed-order-form label { font-size:.92rem; gap:4px; }
+.silo-view.single-silo-mode .feed-order-form input,
+.silo-view.single-silo-mode .feed-order-form select { height:48px; min-height:48px; padding:0 8px; font-size:1rem; }
+.silo-view.single-silo-mode .feed-order-form button { height:48px; font-size:1rem; }
+.silo-view.single-silo-mode .feed-order-list { max-height:none; font-size:.95rem; }
+.focus-silo-farm-name { font-size:.82rem; margin-bottom:4px; }
+.focus-silo-house { min-height:56px; padding:5px 8px; }
+.focus-silo-house-name { font-size:1.05rem; }
+.focus-silo-choice { min-width:44px; min-height:46px; }
+.focus-mini-tank { width:34px; height:46px; }
+.focus-mini-section { width:32px; height:8px; }
+.focus-mini-section:first-child { width:26px; height:8px; }
+.focus-mini-section:nth-last-child(2) { width:23px; height:12px; }
+.focus-silo-line { font-size:.92rem; }
