@@ -341,7 +341,7 @@ function renderSiloCard(group, house, line) {
   return `<article class="silo-unit" data-silo-card="${id}">
     <div class="silo-unit-head"><span>${line}</span><span class="silo-status" data-silo-status="${id}">No reading</span></div>
     <div class="silo-illustration" role="img" aria-label="${group.label} ${house} silo ${line}">
-      ${siloArtSVG(id)}</div>
+      <div class="silo-art-wrap">${siloArtSVG(id)}<div class="silo-section-labels" aria-hidden="true"><span style="top:9%">Cap</span><span style="top:27%">3</span><span style="top:43%">2</span><span style="top:59%">1</span><span style="top:79%">Cone</span></div></div></div>
     <div class="silo-readout"><span data-silo-readout="${id}">—</span></div>
     <div class="silo-level-inputs">
       <input type="number" min="0" max="35000" step="1" inputmode="numeric" data-silo-level="${id}" aria-label="${house} silo ${line} level in pounds" placeholder="Pounds">
@@ -396,7 +396,7 @@ function renderSilos() {
 }
 function renderDiagramSilo(group, house, line) {
   const id = siloId(group.id, house, line);
-  return `<div class="diagram-unit"><span class="diagram-line">${line}</span><div class="diagram-silo" data-diagram-silo="${id}" role="img" aria-label="${group.label} ${house} silo ${line}"><div class="silo-illustration">${siloArtSVG(id)}</div></div><div class="diagram-readout" data-diagram-readout="${id}">—</div></div>`;
+  return `<div class="diagram-unit"><span class="diagram-line">${line}</span><div class="diagram-silo" data-diagram-silo="${id}" role="img" aria-label="${group.label} ${house} silo ${line}"><div class="silo-illustration"><div class="silo-art-wrap">${siloArtSVG(id)}</div></div></div><div class="diagram-readout" data-diagram-readout="${id}">—</div></div>`;
 }
 function renderDiagramHouse(group, house) {
   return `<div class="diagram-house"><div class="diagram-house-name">${house}</div><div class="diagram-pair">${['A', 'B'].map((line) => renderDiagramSilo(group, house, line)).join('')}</div></div>`;
@@ -591,6 +591,7 @@ function showAppView(view) {
   if (view === 'orders') { renderOrders(); renderPendingPageOrders(); }
   if (view === 'silos') {
     siloView.classList.remove('single-silo-mode');
+    document.querySelector('#focusedSiloTitle').hidden = true;
     document.querySelector('#focusedSiloChoices').replaceChildren();
     document.querySelectorAll('.silo-farm-group').forEach((group) => { group.hidden = false; });
     renderSilos(); renderOrders();
@@ -627,6 +628,11 @@ function showSiloInfoFor(id) {
   document.querySelectorAll('.house-silo-card').forEach((card) => { card.hidden = !card.contains(target); });
   document.querySelectorAll('[data-silo-card]').forEach((card) => { card.hidden = card !== target; });
   document.querySelector('#focusedSiloChoices').innerHTML = renderFocusedSiloChoices(id);
+  const grp = siloGroups.find((g) => id.startsWith(g.id + '-'));
+  const parts = id.split('-');
+  const title = document.querySelector('#focusedSiloTitle');
+  title.textContent = `${(grp ? grp.label.replace('The ','') : '').toUpperCase()} : ${parts[1]} - ${parts[2]}`;
+  title.hidden = false;
 }
 document.querySelector('#switchForm').addEventListener('click', () => {
   if (dailyView.hidden) { showAppView('daily'); refreshFeedForm(); return; }

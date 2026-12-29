@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f1e9">
   <title>House Info & Notes</title>
-  <link rel="stylesheet" href="styles.css?v=1.4.2">
+  <link rel="stylesheet" href="styles.css?v=1.4.3">
 </head>
 <body>
   <main class="app-shell">
@@ -82,7 +82,7 @@
       <header class="silo-page-head">
         <div>
           <button type="button" id="siloBackButton" class="secondary-button silo-back">← Back to daily log</button>
-          <span class="eyebrow">FEED INVENTORY · v1.4.2</span>
+          <span class="eyebrow">FEED INVENTORY · v1.4.3</span>
           <h2 id="siloViewTitle">Silo Timer</h2>
           <p>Track current levels, upcoming deliveries, and estimated switch times.</p>
         </div>
@@ -98,6 +98,7 @@
         </div>
       </header>
 
+      <h3 id="focusedSiloTitle" class="focused-silo-title" hidden></h3>
       <section class="silo-farm-group" aria-labelledby="fourBarnHeading">
         <div class="farm-heading"><h3 id="fourBarnHeading">The 4-Barn</h3><span>H1–H4</span></div>
         <div class="house-silo-grid" id="fourBarnSilos"></div>
@@ -124,6 +125,6 @@
       <p class="silo-sync-note" id="siloSyncStatus">Silo readings and orders are saved with this flock log on this device.</p>
     </section>
   </main>
-  <script src="app.js?v=1.4.2"></script>
+  <script src="app.js?v=1.4.3"></script>
 </body>
 </html>
