@@ -786,3 +786,5 @@ document.querySelector('#slipPhoto').addEventListener('change', (event) => {
 updateOrderHouses();
 renderSiloDiagrams();
 syncFeedOrdersFromNotes();
+
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }

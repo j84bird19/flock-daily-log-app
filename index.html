@@ -5,7 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f1e9">
   <title>House Info & Notes</title>
-  <link rel="stylesheet" href="styles.css?v=1.5.0">
+  <link rel="stylesheet" href="styles.css?v=1.5.1">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Flock Log">
 </head>
 <body>
   <main class="app-shell">
@@ -82,7 +88,7 @@
       <header class="silo-page-head">
         <div>
           <button type="button" id="siloBackButton" class="secondary-button silo-back">← Back to daily log</button>
-          <span class="eyebrow">FEED INVENTORY · v1.5.0</span>
+          <span class="eyebrow">FEED INVENTORY · v1.5.1</span>
           <h2 id="siloViewTitle">Silo Timer</h2>
           <p>Track current levels, upcoming deliveries, and estimated switch times.</p>
         </div>
@@ -130,6 +136,6 @@
       <p class="silo-sync-note" id="siloSyncStatus">Silo readings and orders are saved with this flock log on this device.</p>
     </section>
   </main>
-  <script src="app.js?v=1.5.0"></script>
+  <script src="app.js?v=1.5.1"></script>
 </body>
 </html>
