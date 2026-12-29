@@ -183,7 +183,7 @@ const siloGroups = [
   { id: 'four', label: 'The 4-Barn', houses: ['H1', 'H2', 'H3', 'H4'], host: '#fourBarnSilos' },
   { id: 'rebel', label: 'Rebel Creek', houses: ['H1', 'H2'], host: '#rebelSilos' }
 ];
-function emptySiloState() { return { levels: {}, levelUpdatedAt: {}, history: {}, manualRates: {}, rateModes: {}, orders: [], threshold: 7000, notified: {} }; }
+function emptySiloState() { return { levels: {}, levelUpdatedAt: {}, history: {}, manualRates: {}, rateModes: {}, orders: [], threshold: 7000, notified: {}, loggedTickets: [] }; }
 function loadSiloState() {
   try { return { ...emptySiloState(), ...(JSON.parse(localStorage.getItem(siloStateKey)) || {}) }; }
   catch { return emptySiloState(); }
@@ -710,6 +710,79 @@ document.querySelector('#emailFeedInventory').addEventListener('click', () => {
   const body = encodeURIComponent(lines.join('\n'));
   window.location.href = `mailto:HVDispatch@bachocousa.com?subject=${subject}&body=${body}`;
 });
+
+/* Feed slip photo scan: OCR on-device, dedupe by ticket number */
+let pendingSlip = null;
+function parseFeedSlip(text) {
+  const clean = text.replace(/,/g, '');
+  const ticket = (clean.match(/Ticket\s*Number[:\s]*([0-9]{4,})/i) || [])[1] || '';
+  const dispatch = (clean.match(/Dis\w*\s*Number[:\s]*([A-Z0-9]{4,})/i) || [])[1] || '';
+  const dateMatch = clean.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s\/.-]*(\d{1,2})[\s\/.-]*(\d{4})/i);
+  const product = (clean.match(/Product\s*Description[:\s]*([A-Z][A-Z ]{2,30})/i) || [])[1]?.trim() || '';
+  const rows = [];
+  const rowRe = /^\s*([1-4])\s+([AB])\s+(\d{3,6})(?:\.\d+)?\s*$/gm;
+  let m;
+  while ((m = rowRe.exec(clean)) !== null) rows.push({ house: `H${m[1]}`, line: m[2], quantity: Number(m[3]) });
+  return { ticket, dispatch, date: dateMatch ? `${dateMatch[1]} ${dateMatch[2]}, ${dateMatch[3]}` : '', product, rows };
+}
+function slipAlreadyLogged(slip) {
+  const logged = siloState.loggedTickets || [];
+  if (slip.ticket && logged.some((t) => t.ticket === slip.ticket)) return `Ticket #${slip.ticket} was already logged — not counted again.`;
+  if (slip.dispatch && logged.some((t) => t.dispatch && t.dispatch === slip.dispatch)) return `Dispatch ${slip.dispatch} was already logged — not counted again.`;
+  const receivedMatch = siloState.orders.find((o) => o.status === 'received' && slip.rows.some((r) => o.house === r.house && o.line === r.line && Number(o.amount) === r.quantity));
+  if (receivedMatch) return `A matching delivered order (${receivedMatch.house} ${receivedMatch.line}, ${Number(receivedMatch.amount).toLocaleString()} lb) is already marked received — check before logging this slip again.`;
+  return '';
+}
+async function scanFeedSlip(file) {
+  const host = document.querySelector('#slipResult');
+  host.innerHTML = '<p class="slip-status">Reading the slip… keep this page open.</p>';
+  try {
+    if (!window.Tesseract) await new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      script.onload = resolve; script.onerror = reject; document.head.appendChild(script);
+    });
+    const { data } = await window.Tesseract.recognize(file, 'eng');
+    const slip = parseFeedSlip(data.text || '');
+    pendingSlip = slip;
+    if (!slip.rows.length) { host.innerHTML = '<p class="slip-status warn">Could not read house/tank pounds from that photo. Try a straighter, closer picture of the bottom half of the slip.</p>'; return; }
+    const dupe = slipAlreadyLogged(slip);
+    const lines = slip.rows.map((r) => {
+      const id = siloId('four', r.house, r.line);
+      const current = currentSiloLevel(id);
+      return `<li><strong>${r.house} · Silo ${r.line}</strong>: +${r.quantity.toLocaleString()} lb${current === null ? ' (no current reading — will set to this amount)' : ` → ${Math.min(siloCapacity, current + r.quantity).toLocaleString()} lb`}</li>`;
+    }).join('');
+    host.innerHTML = `<div class="slip-card">
+      <p><strong>${slip.product || 'Feed delivery'}</strong>${slip.date ? ` · ${slip.date}` : ''}${slip.ticket ? ` · Ticket #${slip.ticket}` : ''}</p>
+      <ul>${lines}</ul>
+      ${dupe ? `<p class="slip-status warn">${dupe}</p>` : '<button type="button" id="applySlip" class="primary-button slip-apply">Log this slip &amp; update silos</button>'}
+    </div>`;
+    const apply = document.querySelector('#applySlip');
+    if (apply) apply.addEventListener('click', applyFeedSlip);
+  } catch (err) {
+    host.innerHTML = '<p class="slip-status warn">Slip scan failed (needs internet the first time). Try again, or enter the pounds by hand.</p>';
+  }
+}
+function applyFeedSlip() {
+  if (!pendingSlip || slipAlreadyLogged(pendingSlip)) return;
+  for (const r of pendingSlip.rows) {
+    const id = siloId('four', r.house, r.line);
+    const current = currentSiloLevel(id) ?? 0;
+    recordSiloLevel(id, Math.min(siloCapacity, current + r.quantity));
+    const pending = siloState.orders.find((o) => o.status === 'pending' && o.house === r.house && o.line === r.line && Number(o.amount) === r.quantity);
+    if (pending) { pending.status = 'received'; pending.receivedAt = new Date().toISOString(); }
+  }
+  siloState.loggedTickets = [...(siloState.loggedTickets || []), { ticket: pendingSlip.ticket, dispatch: pendingSlip.dispatch, date: pendingSlip.date, rows: pendingSlip.rows, loggedAt: new Date().toISOString() }];
+  saveSiloState(); renderSilos(); renderOrders(); renderPendingPageOrders();
+  document.querySelector('#slipResult').innerHTML = `<p class="slip-status ok">✓ Logged${pendingSlip.ticket ? ` ticket #${pendingSlip.ticket}` : ''} — silos updated. Scanning this same slip again will be blocked as already logged.</p>`;
+  pendingSlip = null;
+}
+document.querySelector('#slipPhoto').addEventListener('change', (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (file) scanFeedSlip(file);
+  event.target.value = '';
+});
+
 updateOrderHouses();
 renderSiloDiagrams();
 syncFeedOrdersFromNotes();

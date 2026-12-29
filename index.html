@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f1e9">
   <title>House Info & Notes</title>
-  <link rel="stylesheet" href="styles.css?v=1.4.4">
+  <link rel="stylesheet" href="styles.css?v=1.5.0">
 </head>
 <body>
   <main class="app-shell">
@@ -82,7 +82,7 @@
       <header class="silo-page-head">
         <div>
           <button type="button" id="siloBackButton" class="secondary-button silo-back">← Back to daily log</button>
-          <span class="eyebrow">FEED INVENTORY · v1.4.4</span>
+          <span class="eyebrow">FEED INVENTORY · v1.5.0</span>
           <h2 id="siloViewTitle">Silo Timer</h2>
           <p>Track current levels, upcoming deliveries, and estimated switch times.</p>
         </div>
@@ -108,6 +108,11 @@
         <div class="house-silo-grid rebel-grid" id="rebelSilos"></div>
       </section>
 
+      <section class="delivery-panel slip-panel" aria-labelledby="slipHeading">
+        <div class="delivery-header"><div><span class="eyebrow">DRIVER FEED SLIP</span><h3 id="slipHeading">Scan a feed slip</h3></div><p>Take a picture of the slip. It reads the ticket, houses and pounds, checks it was not already logged, then updates the silos.</p></div>
+        <label class="slip-photo-button">📷 Take / choose slip photo<input id="slipPhoto" type="file" accept="image/*" capture="environment" hidden></label>
+        <div id="slipResult" class="slip-result" aria-live="polite"></div>
+      </section>
       <section class="delivery-panel" aria-labelledby="deliveryHeading">
         <div class="delivery-header"><div><span class="eyebrow">INCOMING FEED</span><h3 id="deliveryHeading">Feed Orders</h3></div><p>Orders stay separate from silo inventory until marked received.</p></div>
         <form id="feedOrderForm" class="feed-order-form">
@@ -125,6 +130,6 @@
       <p class="silo-sync-note" id="siloSyncStatus">Silo readings and orders are saved with this flock log on this device.</p>
     </section>
   </main>
-  <script src="app.js?v=1.4.4"></script>
+  <script src="app.js?v=1.5.0"></script>
 </body>
 </html>
