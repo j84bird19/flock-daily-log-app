@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f1e9">
   <title>House Info & Notes</title>
-  <link rel="stylesheet" href="styles.css?v=1.3.9">
+  <link rel="stylesheet" href="styles.css?v=1.4.0">
 </head>
 <body>
   <main class="app-shell">
@@ -49,10 +49,14 @@
             <label class="other-note"><span>Other</span><textarea data-key="notes-other" aria-label="Other notes"></textarea></label>
           </section>
           <section class="silo-diagrams" aria-label="Silo levels by house">
+            <h3 class="diagram-heading">Silo Levels <small>tap a silo to open it</small></h3>
+            <div class="diagram-farm-label">The 4-Barn</div>
             <div class="diagram-fourbarn" id="fourBarnDiagram"></div>
+            <div class="diagram-farm-label">Rebel Creek</div>
             <div class="diagram-rebel-row">
               <div class="diagram-rebel-houses" id="rebelDiagram"></div>
               <div class="diagram-blank-box" aria-label="Pending feed orders">
+                <div class="diagram-pending-title">Pending feed orders</div>
                 <div class="diagram-pending-list" id="pagePendingOrders" aria-live="polite"></div>
               </div>
             </div>
@@ -68,7 +72,7 @@
 
     <footer class="action-bar">
       <button type="button" id="switchForm" class="footer-button">Switch Form</button>
-      <button type="button" id="siloInfoButton" class="footer-button">Silo Info</button>
+      <button type="button" id="siloInfoButton" class="footer-button">Silo Timer</button>
       <span class="save-status" id="saveStatus">Saved on this device</span>
       <button type="button" id="shareMortality" class="footer-button">Share Mortality Counts</button>
       <button type="button" id="emailFeedInventory" class="footer-button">Email Feed Inventory</button>
@@ -77,7 +81,8 @@
     <section class="silo-view" id="siloView" hidden aria-labelledby="siloViewTitle">
       <header class="silo-page-head">
         <div>
-          <span class="eyebrow">FEED INVENTORY</span>
+          <button type="button" id="siloBackButton" class="secondary-button silo-back">← Back to daily log</button>
+          <span class="eyebrow">FEED INVENTORY · v1.4.0</span>
           <h2 id="siloViewTitle">Silo Timer</h2>
           <p>Track current levels, upcoming deliveries, and estimated switch times.</p>
         </div>
@@ -89,6 +94,7 @@
             <option value="21000">Under 21,000 lb</option>
           </select>
           <button type="button" id="enableSiloAlerts" class="secondary-button">Enable phone alerts</button>
+          <span id="siloAlertStatus" class="silo-alert-status"></span>
         </div>
       </header>
 
@@ -118,6 +124,6 @@
       <p class="silo-sync-note" id="siloSyncStatus">Silo readings and orders are saved with this flock log on this device.</p>
     </section>
   </main>
-  <script src="app.js?v=1.3.4"></script>
+  <script src="app.js?v=1.4.0"></script>
 </body>
 </html>

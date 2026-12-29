@@ -103,7 +103,7 @@ function renderRows() {
         <input class="number-input" type="number" min="0" inputmode="numeric" aria-label="${key} second count" data-key="${key}-water">
         <span class="cull-label">Cull</span>
         <input class="number-input" type="number" min="0" inputmode="numeric" aria-label="${key} cull count" data-key="${key}-cull">
-        <div class="daily-feed-fields" hidden>${['a', 'b'].map((line) => `<label class="daily-feed-box"><span>${line.toUpperCase()}</span><input class="number-input" type="number" min="0" max="35000" step="1" inputmode="numeric" aria-label="${prefix ? 'Rebel Creek' : 'The 4-Barn'} ${house} Silo ${line.toUpperCase()} pounds" data-key="${key}-silo-${line}"></label>`).join('')}</div>`;
+        <div class="daily-feed-fields" hidden>${['a', 'b'].map((line) => `<label class="daily-feed-box"><span>${line.toUpperCase()} lb</span><input class="number-input" type="number" min="0" max="35000" step="1" inputmode="numeric" aria-label="${prefix ? 'Rebel Creek' : 'The 4-Barn'} ${house} Silo ${line.toUpperCase()} pounds" data-key="${key}-silo-${line}"></label>`).join('')}</div>`;
       host.append(row);
     });
   };
@@ -362,7 +362,7 @@ function renderDiagramSilo(group, house, line) {
     : section.key === 'cap'
       ? `<div class="silo-cap silo-section" data-section="${section.key}"></div>`
       : `<div class="silo-ring silo-section" data-section="${section.key}"></div>`).join('');
-  return `<div class="diagram-unit"><span class="diagram-line">${line}</span><div class="diagram-silo" data-diagram-silo="${id}" role="img" aria-label="${group.label} ${house} silo ${line}"><div class="silo-illustration"><div class="silo-roof"></div>${sections}<div class="silo-legs"></div></div></div></div>`;
+  return `<div class="diagram-unit"><span class="diagram-line">${line}</span><div class="diagram-silo" data-diagram-silo="${id}" role="img" aria-label="${group.label} ${house} silo ${line}"><div class="silo-illustration"><div class="silo-roof"></div>${sections}<div class="silo-legs"></div></div></div><div class="diagram-readout" data-diagram-readout="${id}">—</div></div>`;
 }
 function renderDiagramHouse(group, house) {
   return `<div class="diagram-house"><div class="diagram-house-name">${house}</div><div class="diagram-pair">${['A', 'B'].map((line) => renderDiagramSilo(group, house, line)).join('')}</div></div>`;
@@ -392,6 +392,8 @@ function updateDiagramSilo(id) {
     const filled = level === null ? 0 : Math.max(0, Math.min(100, (level - index * siloSectionSize) / siloSectionSize * 100));
     silo.querySelector(`[data-section="${section.key}"]`).style.setProperty('--fill', `${filled}%`);
   });
+  const readout = document.querySelector(`[data-diagram-readout="${id}"]`);
+  if (readout) readout.textContent = level === null ? 'no reading' : `${Math.round(level).toLocaleString()} lb · ${Math.round(level / siloCapacity * 100)}%`;
 }
 function updateSiloCard(id) {
   const card = document.querySelector(`[data-silo-card="${id}"]`);
@@ -482,7 +484,7 @@ function renderPendingPageOrders() {
   const host = document.querySelector('#pagePendingOrders');
   if (!host || typeof siloState === 'undefined') return;
   const pending = [...siloState.orders].filter((order) => order.status === 'pending').sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  host.innerHTML = pending.map((order) => {
+  host.innerHTML = pending.length ? pending.map((order) => {
     const details = order.source === 'notes'
       ? ['A', 'B'].map((line) => {
         const current = currentSiloLevel(siloId(order.groupId, order.house, line)) ?? 0;
@@ -491,7 +493,7 @@ function renderPendingPageOrders() {
       : `Silo ${order.line}: ${Number(order.amount).toLocaleString()} lb`;
     const farmLabel = order.groupId === 'four' ? 'The 4-Barn' : order.farmLabel;
     return `<div class="diagram-pending-order"><span>${farmLabel} · ${order.house}: ${details}</span><button type="button" data-page-delivered="${order.id}">Delivered</button></div>`;
-  }).join('');
+  }).join('') : '<div class="diagram-pending-empty">No pending feed orders.</div>';
   host.querySelectorAll('[data-page-delivered]').forEach((button) => button.addEventListener('click', () => {
     const order = siloState.orders.find((item) => item.id === button.dataset.pageDelivered);
     if (!order) return;
@@ -603,7 +605,13 @@ document.querySelector('#switchForm').addEventListener('click', () => {
   feedFormOverride = !(feedFormOverride ?? defaultFeedForm(selectedDay));
   refreshFeedForm();
 });
-document.querySelector('#siloInfoButton').addEventListener('click', () => showAppView('silos'));
+document.querySelector('#siloInfoButton').addEventListener('click', () => showAppView(siloView.hidden ? 'silos' : 'daily'));
+document.querySelector('#siloBackButton').addEventListener('click', () => showAppView('daily'));
+(function initSiloAlertStatus(){ const el=document.querySelector('#siloAlertStatus'); if(!el) return;
+  el.textContent = !('Notification' in window) ? 'Alerts not available in this browser.'
+    : Notification.permission === 'granted' ? 'Alerts on while app is open.'
+    : Notification.permission === 'denied' ? 'Alerts blocked in browser settings.'
+    : 'Alerts off — tap Enable. Works while app is open.'; })();
 document.querySelector('#focusedSiloChoices').addEventListener('click', (event) => {
   const choice = event.target.closest('[data-focus-silo]');
   if (choice) showSiloInfoFor(choice.dataset.focusSilo);

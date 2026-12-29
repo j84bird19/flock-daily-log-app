@@ -487,3 +487,35 @@ body { background: #e8e9e9; }
   .silo-view.single-silo-mode .silo-estimate { min-height: 16px; }
   .focus-silo-house { min-height: 24px; }
 }
+
+/* v1.4.0 silo finalize: bigger, clearer silo pics + labels + usable footer */
+.diagram-heading { margin:0 0 4px; font:700 1.05rem Georgia,serif; color:#292a27; }
+.diagram-heading small { font:500 .62rem Georgia,serif; color:#77756e; }
+.diagram-farm-label { margin:10px 0 2px; font:700 .72rem Georgia,serif; letter-spacing:.06em; text-transform:uppercase; color:#4d647d; }
+.diagram-silo .silo-illustration { height:118px; }
+.diagram-silo .silo-roof { width:58%; height:11px; border-width:2px; border-color:#5f6b6b; }
+.diagram-silo .silo-cap { width:66%; height:18px; border-width:2px; border-color:#5f6b6b; }
+.diagram-silo .silo-ring { width:70%; height:16px; border-width:2px; border-color:#5f6b6b; }
+.diagram-silo .silo-cone { width:66%; height:28px; border-width:2px; border-color:#5f6b6b; }
+.diagram-readout { margin-top:3px; font:700 .58rem/1.25 Georgia,serif; color:#34332f; min-height:15px; }
+.diagram-pending-title { padding:5px 6px 2px; font:700 .66rem Georgia,serif; letter-spacing:.05em; text-transform:uppercase; color:#4d647d; }
+.diagram-pending-empty { padding:8px 6px; font:500 .62rem Georgia,serif; color:#77756e; }
+.diagram-blank-box { height:auto; min-height:148px; }
+.silo-back { margin-bottom:8px; }
+.silo-alert-status { flex-basis:100%; text-align:right; font-size:.66rem; color:#77756e; }
+.silo-illustration { height:168px; }
+.silo-roof,.silo-cap,.silo-ring,.silo-cone { border-color:#5f6b6b; }
+.action-bar { flex-wrap:wrap; }
+.save-status { overflow:visible; text-overflow:clip; }
+.daily-feed-box span { font-size:.5rem; }
+@media (max-width:500px){
+  .diagram-silo .silo-illustration { height:104px; }
+  .diagram-silo .silo-cap { height:16px; }
+  .diagram-silo .silo-ring { height:14px; }
+  .diagram-silo .silo-cone { height:24px; }
+  .diagram-readout { font-size:.52rem; }
+  .silo-illustration { height:152px; }
+  .action-bar { row-gap:3px; }
+  .save-status { order:5; flex-basis:100%; }
+  .silo-alert-status { text-align:left; }
+}
