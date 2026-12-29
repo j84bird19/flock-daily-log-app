@@ -290,19 +290,58 @@ function levelEstimate(id, level) {
   const timeLabel = days < 1 ? `about ${Math.max(1, Math.round(days * 24))} hr` : `about ${days.toFixed(1)} days`;
   return `<strong>Switch in about ${timeLabel}</strong><br>${Math.round(rate).toLocaleString()} lb/day · near ${new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric' }).format(emptyAt)}`;
 }
+
+function siloArtSVG(uid) {
+  const bands = [
+    ['cap', 68, '#48b6c2'], ['ring3', 108, '#59ba55'], ['ring2', 148, '#e4d943'],
+    ['ring1', 188, '#ee9c3c'], ['cone', 228, '#c84648']
+  ];
+  const fills = bands.map(([key, bottom, color]) =>
+    `<rect data-section="${key}" data-bottom="${bottom}" x="28" y="${bottom}" width="144" height="0" fill="${color}" opacity="0.88"/>`).join('');
+  let ribs = '';
+  for (let y = 42; y <= 146; y += 7) ribs += `<line x1="30" y1="${y}" x2="170" y2="${y}" stroke="rgba(70,80,82,.35)" stroke-width="2.4"/><line x1="30" y1="${y + 2.6}" x2="170" y2="${y + 2.6}" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>`;
+  return `<svg class="silo-art" viewBox="0 0 200 262" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="steel-${uid}" x1="0" x2="1"><stop offset="0" stop-color="#9aa3a3"/><stop offset=".22" stop-color="#e8ebeb"/><stop offset=".5" stop-color="#c3c9c9"/><stop offset=".78" stop-color="#f2f3f3"/><stop offset="1" stop-color="#8b9494"/></linearGradient>
+      <clipPath id="clip-${uid}"><path d="M30 52 Q30 30 62 27 L138 27 Q170 30 170 52 L170 150 L106 228 L94 228 L30 150 Z"/></clipPath>
+    </defs>
+    <rect x="38" y="150" width="9" height="96" fill="#7d8585"/><rect x="153" y="150" width="9" height="96" fill="#7d8585"/>
+    <rect x="38" y="196" width="124" height="6" fill="#8b9494"/>
+    <g clip-path="url(#clip-${uid})">
+      <rect x="28" y="25" width="144" height="205" fill="url(#steel-${uid})"/>
+      ${fills}
+      ${ribs}
+      <rect x="44" y="27" width="16" height="125" fill="rgba(255,255,255,.35)"/>
+      <rect x="146" y="27" width="18" height="125" fill="rgba(60,70,72,.18)"/>
+      <polygon points="30,150 170,150 106,228 94,228" fill="rgba(120,130,130,.16)"/>
+    </g>
+    <path d="M30 52 Q30 30 62 27 L138 27 Q170 30 170 52 L170 150 L106 228 L94 228 L30 150 Z" fill="none" stroke="#5f6b6b" stroke-width="3"/>
+    <path d="M30 52 Q100 38 170 52" fill="none" stroke="#5f6b6b" stroke-width="2.4"/>
+    <rect x="82" y="14" width="36" height="13" rx="4" fill="#aeb6b6" stroke="#5f6b6b" stroke-width="2.4"/>
+    <rect x="92" y="226" width="16" height="12" fill="#7d8585" stroke="#5f6b6b" stroke-width="2"/>
+    <rect x="18" y="248" width="164" height="7" fill="#4c4f4c"/>
+  </svg>`;
+}
+function paintSiloArt(root, level) {
+  if (!root) return;
+  siloSections.forEach((section, index) => {
+    const el = root.querySelector(`[data-section="${section.key}"]`);
+    if (!el) return;
+    const filled = level === null ? 0 : Math.max(0, Math.min(100, (level - index * siloSectionSize) / siloSectionSize * 100));
+    if (el.tagName.toLowerCase() === 'rect') {
+      const bottom = Number(el.dataset.bottom), h = filled / 100 * 40;
+      el.setAttribute('y', String(bottom - h)); el.setAttribute('height', String(h));
+    } else el.style.setProperty('--fill', `${filled}%`);
+  });
+}
+
 function renderSiloCard(group, house, line) {
   const id = siloId(group.id, house, line);
-  const sections = [...siloSections].reverse().map((section) => section.key === 'cone'
-    ? `<div class="silo-cone silo-section" data-section="${section.key}"></div>`
-    : section.key === 'cap'
-      ? `<div class="silo-cap silo-section" data-section="${section.key}"></div>`
-      : `<div class="silo-ring silo-section" data-section="${section.key}"></div>`).join('');
   const options = siloSections.map((section, index) => `<option value="${index}">${section.name}</option>`).join('');
   return `<article class="silo-unit" data-silo-card="${id}">
     <div class="silo-unit-head"><span>${line}</span><span class="silo-status" data-silo-status="${id}">No reading</span></div>
     <div class="silo-illustration" role="img" aria-label="${group.label} ${house} silo ${line}">
-      <div class="silo-roof"></div>${sections}<div class="silo-legs"></div>
-    </div>
+      ${siloArtSVG(id)}</div>
     <div class="silo-readout"><span data-silo-readout="${id}">—</span></div>
     <div class="silo-level-inputs">
       <input type="number" min="0" max="35000" step="1" inputmode="numeric" data-silo-level="${id}" aria-label="${house} silo ${line} level in pounds" placeholder="Pounds">
@@ -357,12 +396,7 @@ function renderSilos() {
 }
 function renderDiagramSilo(group, house, line) {
   const id = siloId(group.id, house, line);
-  const sections = [...siloSections].reverse().map((section) => section.key === 'cone'
-    ? `<div class="silo-cone silo-section" data-section="${section.key}"></div>`
-    : section.key === 'cap'
-      ? `<div class="silo-cap silo-section" data-section="${section.key}"></div>`
-      : `<div class="silo-ring silo-section" data-section="${section.key}"></div>`).join('');
-  return `<div class="diagram-unit"><span class="diagram-line">${line}</span><div class="diagram-silo" data-diagram-silo="${id}" role="img" aria-label="${group.label} ${house} silo ${line}"><div class="silo-illustration"><div class="silo-roof"></div>${sections}<div class="silo-legs"></div></div></div><div class="diagram-readout" data-diagram-readout="${id}">—</div></div>`;
+  return `<div class="diagram-unit"><span class="diagram-line">${line}</span><div class="diagram-silo" data-diagram-silo="${id}" role="img" aria-label="${group.label} ${house} silo ${line}"><div class="silo-illustration">${siloArtSVG(id)}</div></div><div class="diagram-readout" data-diagram-readout="${id}">—</div></div>`;
 }
 function renderDiagramHouse(group, house) {
   return `<div class="diagram-house"><div class="diagram-house-name">${house}</div><div class="diagram-pair">${['A', 'B'].map((line) => renderDiagramSilo(group, house, line)).join('')}</div></div>`;
@@ -388,10 +422,7 @@ function updateDiagramSilo(id) {
   const silo = document.querySelector(`[data-diagram-silo="${id}"]`);
   if (!silo) return;
   const level = currentSiloLevel(id);
-  siloSections.forEach((section, index) => {
-    const filled = level === null ? 0 : Math.max(0, Math.min(100, (level - index * siloSectionSize) / siloSectionSize * 100));
-    silo.querySelector(`[data-section="${section.key}"]`).style.setProperty('--fill', `${filled}%`);
-  });
+  paintSiloArt(silo, level);
   const readout = document.querySelector(`[data-diagram-readout="${id}"]`);
   if (readout) readout.textContent = level === null ? 'no reading' : `${Math.round(level).toLocaleString()} lb · ${Math.round(level / siloCapacity * 100)}%`;
 }
@@ -410,10 +441,7 @@ function updateSiloCard(id) {
     sectionSelect.value = String(selected.index);
     sectionPct.value = level === null ? '' : selected.percent;
   }
-  siloSections.forEach((section, index) => {
-    const filled = level === null ? 0 : Math.max(0, Math.min(100, (level - index * siloSectionSize) / siloSectionSize * 100));
-    card.querySelector(`[data-section="${section.key}"]`).style.setProperty('--fill', `${filled}%`);
-  });
+  paintSiloArt(card, level);
   const status = card.querySelector(`[data-silo-status="${id}"]`);
   const low = level !== null && level <= Number(siloState.threshold || 7000);
   card.classList.toggle('low', low);

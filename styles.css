@@ -519,3 +519,17 @@ body { background: #e8e9e9; }
   .save-status { order:5; flex-basis:100%; }
   .silo-alert-status { text-align:left; }
 }
+
+/* v1.4.1 realistic silo art, mockup sizing */
+.silo-art { display:block; width:100%; height:100%; }
+.silo-illustration { width:min(46vw,190px); height:auto; aspect-ratio:200/262; padding-bottom:0; }
+.diagram-silo .silo-illustration { width:100%; height:auto; aspect-ratio:200/262; }
+.silo-view.single-silo-mode .silo-illustration { width:min(74vw,370px); height:auto; aspect-ratio:200/262; max-height:52vh; }
+.focus-mini-tank { width:26px; height:34px; }
+.focus-mini-section { width:24px; height:6px; }
+.focus-mini-section:first-child { width:19px; height:6px; }
+.focus-mini-section:nth-last-child(2) { width:17px; height:9px; }
+@media (max-width:500px){
+  .diagram-silo .silo-illustration { height:auto; }
+  .silo-illustration { width:min(42vw,170px); }
+}
